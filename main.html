@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dine-Track KSA - Modern Design (Revised)</title>
+    <style>
+        :root {
+            --brand-gold: #FFB700;
+            --brand-green: #4CAF50;
+            --brand-blue: #007bff;
+            --background-soft: #F9F9F9;
+            --card-white: #FFFFFF;
+            --text-dark: #333333;
+            --text-secondary: #777777;
+            --warning-yellow: #FFC107;
+            --danger-red: #C70039;
+            --shadow-subtle: rgba(0, 0, 0, 0.05);
+            --nutrient-orange: #FF9800;
+            --nutrient-purple: #9C27B0;
+            --success-color: #2E7D32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-soft);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+        }
+
+        h2 {
+            margin-top: 20px;
+            color: var(--text-dark);
+            font-size: 1.8em;
+            font-weight: 700;
+            border-bottom: 2px solid #EEEEEE;
+            padding-bottom: 10px;
+        }
+
+        h3.section-title {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        #navbar {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--card-white);
+            box-shadow: 0 4px 10px var(--shadow-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .nav-tab {
+            padding: 15px 0;
+            flex-grow: 1;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: color 0.3s, border-bottom-color 0.3s;
+            font-size: 0.9em;
+        }
+        .nav-tab.active {
+            color: var(--brand-gold);
+            border-bottom-color: var(--brand-gold);
+        }
+
+        .page-content {
+            padding: 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        .search-container {
+            margin: 15px auto 20px;
+            max-width: 450px;
+            display: flex;
+            gap: 10px;
+        }
+        .search-container input {
+            flex-grow: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            box-sizing: border-box;
+            max-width: none;
+        }
+        .search-button {
+            background: var(--brand-gold);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .search-button:hover {
+            background: #DDA000;
+        }
+
+
+        #pinned-tracker-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .tracker-card {
+            flex: 1 1 auto;
+            min-width: 100px;
+            background: var(--card-white);
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--shadow-subtle);
+            border: none;
+            margin-bottom: 0;
+        }
+
+        #add-metrics-cta {
+            background: var(--brand-blue);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px auto 20px;
+            transition: background 0.3s;
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+        }
+        #add-metrics-cta:hover {
+            background: #0056b3;
+        }
+
+        .tracker-card h3 {
+            margin-top: 0;
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .tracker-bar-container {
+            background: #EEEEEE;
+            border-radius: 8px;
+            height: 6px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .tracker-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out, background-color 0.5s;
+        }
+        .tracker-info {
+            font-size: 1em;
+            font-weight: 700;
+            margin-top: 3px;
+            text-align: right;
+        }
+        .consumed-value {
+            color: var(--text-dark);
+        }
+        .allowed-unit {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.6em;
+        }
+
+        .restaurant-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            padding-bottom: 5px;
+            justify-content: flex-start;
+        }
+        .restaurant-box {
+            background: var(--card-white);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px var(--shadow-subtle);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+            flex-shrink: 0;
+            width: calc(20% - 8px);
+            min-width: 70px;
+            border-bottom: none;
+            position: relative;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+        @media (max-width: 600px) {
+            .restaurant-box {
+                width: calc(33.333% - 7px);
+            }
+        }
+        .restaurant-box-img-placeholder {
+            height: 70px;
+            width: 100%;
+            background-color: var(--brand-gold);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+            font-weight: 700;
+        }
+        .restaurant-box-content {
+            position: relative;
+            width: 100%;
+            padding: 10px 5px;
+            box-sizing: border-box;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .restaurant-box h3 {
+            margin: 0;
+            color: var(--text-dark);
+            font-size: 0.9em;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            line-height: 1.3;
+            height: 2.6em;
+        }
+
+        .restaurant-box img.logo-img {
+            width: 100%;
+            height: 70px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: block;
+        }
+
+        .menu-item {
+            background: var(--card-white);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            padding: 10px;
+            box-shadow: 0 1px 4px var(--shadow-subtle);
+            border: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            position: relative;
+        }
+        .menu-item:hover {
+             background: var(--background-soft);
+        }
+        .menu-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            margin-right: 15px;
+            border-radius: 6px;
+        }
+        .item-main-content {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            cursor: pointer;
+        }
+        .item-text strong {
+            font-size: 1em;
+            display: block;
+        }
+        .item-text small {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+        .add-btn {
+            background: var(--brand-green);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 1.5em;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            margin-left: 10px;
+        }
+        .add-btn:hover {
+            background: #388e3c;
+        }
+
+        #dashboard-metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .metric-row {
+            background: var(--card-white);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px var(--shadow-subtle);
+            margin-bottom: 0;
+            position: relative;
+        }
+        .metric-row label {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1em;
+        }
+        .metric-row .limit {
+            margin-left: auto;
+            color: var(--brand-gold);
+            font-weight: 700;
+        }
+        .metric-bar-container {
+            height: 8px;
+            background: #EEEEEE;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .metric-bar {
+            height: 100%;
+            transition: width 0.5s ease-in-out, background-color 0.5s;
+        }
+
+        .pin-toggle {
+            position: static;
+            order: -1;
+            margin-right: 8px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #ccc;
+            line-height: 1;
+            padding: 0;
+            z-index: 10;
+        }
+        .pin-toggle.pinned {
+            color: var(--brand-gold);
+        }
+
+        .history-item {
+            background: var(--card-white);
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px var(--shadow-subtle);
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .history-item-name {
+            font-weight: 600;
+            font-size: 1em;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+        .history-item-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85em;
+            color: var(--brand-gold);
+            font-weight: 600;
+        }
+        .history-item-metrics {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px dashed #eee;
+        }
+        .history-item-metrics span {
+            font-weight: 500;
+        }
+        .history-item-metrics .metric-val {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .history-item-info {
+            display: none;
+        }
+
+        .profile-form-group {
+            background: var(--card-white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--shadow-subtle);
+            margin-bottom: 20px;
+            border-left: 5px solid var(--brand-gold);
+        }
+        .profile-form-group label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text-dark);
+        }
+        .profile-form-group input[type="number"],
+        .profile-form-group select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95em;
+        }
+        .profile-form-group button {
+            background: var(--brand-blue);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        .profile-form-group button:hover {
+            background: #0056b3;
+        }
+
+        .budget-radio-group {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        .budget-radio-group input[type="radio"] {
+            display: none;
+        }
+        .budget-radio-group label {
+            display: inline-block;
+            padding: 8px 15px;
+            border: 2px solid var(--brand-blue);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            text-align: center;
+            flex-grow: 1;
+            margin: 0 5px;
+            margin-top: 0;
+            color: var(--brand-blue);
+        }
+        .budget-radio-group input[type="radio"]:checked + label {
+            background: var(--brand-blue);
+            color: var(--card-white);
+            font-weight: 700;
+        }
+
+        .goal-notification-box {
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            border: 1px solid #C8E6C9;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+        }
+        .goal-notification-box::before {
+            content: '✅';
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .goal-notification-box.warning {
+            background: #FFFDE7;
+            color: #FF6F00;
+            border: 1px solid #FFF9C4;
+        }
+        .goal-notification-box.warning::before {
+            content: '⚠️';
+        }
+
+
+        /* Item Details Modal Styles */
+        #item-details-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--card-white);
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+            color: var(--brand-gold);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .nutrient-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .nutrient-row {
+            padding: 8px;
+            background: var(--background-soft);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nutrient-row strong {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.8em;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .modal-add-btn {
+            background: var(--brand-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        .modal-add-btn:hover {
+            background: #388e3c;
+        }
+        .modal-form-group {
+            margin-top: 15px;
+        }
+        .modal-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .modal-form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+
+        /* Success Notification Style */
+        #log-success-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--brand-gold);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            z-index: 110;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s, top 0.5s;
+            text-align: center;
+        }
+        #log-success-notification.show {
+            display: block;
+            opacity: 1;
+            top: 30px;
+        }
+
+        /* History & Trends specific styles */
+        #history-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #history-controls select {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: var(--card-white);
+        }
+        #chart-placeholder {
+            min-height: 250px;
+            background: var(--card-white);
+            border-radius: 10px;
+            box-shadow: 0 1px 4px var(--shadow-subtle);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="navbar">
+        <div class="nav-tab active" id="tab-menu" onclick="showPage('menu')">Restaurants</div>
+        <div class="nav-tab" id="tab-dashboard" onclick="showPage('dashboard')">Daily Tracker</div>
+        <div class="nav-tab" id="tab-profile" onclick="showPage('profile')">Profile & Goals</div>
+        <div class="nav-tab" id="tab-history" onclick="showPage('history')">History & Trends</div>
+    </div>
+
+    <div id="page-menu" class="page-content">
+        <button id="add-metrics-cta" onclick="showPage('dashboard')" style="display:none;">Add Metrics to Main Page</button>
+
+        <div id="pinned-tracker-container">
+            </div>
+
+        <h2>Choose a Restaurant</h2>
+
+        <div class="search-container">
+            <input type="text" id="restaurant-search" onkeyup="filterRestaurants()" placeholder="Search restaurants...">
+            <button class="search-button" onclick="filterRestaurants()">Search</button>
+        </div>
+
+        <div class="restaurant-grid">
+            <div class="restaurant-box" data-restaurant-id="albaik" onclick="openRestaurant('albaik')">
+                <div class="restaurant-box-img-placeholder" style="background-color: var(--brand-gold);">⭐</div>
+                <div class="restaurant-box-content"><h3>Albaik</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="mcdonalds" onclick="openRestaurant('mcdonalds')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FFD700; color: #DC143C;">🍟</div>
+                <div class="restaurant-box-content"><h3>McDonald's</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="kfc" onclick="openRestaurant('kfc')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FF0000;">🍗</div>
+                <div class="restaurant-box-content"><h3>KFC</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="burgerking" onclick="openRestaurant('burgerking')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #F7921C;">👑</div>
+                <div class="restaurant-box-content"><h3>Burger King</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="pizzahut" onclick="openRestaurant('pizzahut')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #DC143C;">🍕</div>
+                <div class="restaurant-box-content"><h3>Pizza Hut</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="dominos" onclick="openRestaurant('dominos')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #006491;">◻️</div>
+                <div class="restaurant-box-content"><h3>Domino's</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="subway" onclick="openRestaurant('subway')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #4CAF50;">🥪</div>
+                <div class="restaurant-box-content"><h3>Subway</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="texaschicken" onclick="openRestaurant('texaschicken')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #A0522D;">🤠</div>
+                <div class="restaurant-box-content"><h3>Texas Chicken</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="starbucks" onclick="openRestaurant('starbucks')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #00704A;">☕</div>
+                <div class="restaurant-box-content"><h3>Starbucks</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="dunkin" onclick="openRestaurant('dunkin')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FF69B4;">🍩</div>
+                <div class="restaurant-box-content"><h3>Dunkin'</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="costacoffee" onclick="openRestaurant('costacoffee')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #8B0000;">🤎</div>
+                <div class="restaurant-box-content"><h3>Costa Coffee</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="timhortons" onclick="openRestaurant('timhortons')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FF0000;">🍁</div>
+                <div class="restaurant-box-content"><h3>Tim Hortons</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="cinnabon" onclick="openRestaurant('cinnabon')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #A0522D;">🌀</div>
+                <div class="restaurant-box-content"><h3>Cinnabon</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="krispykreme" onclick="openRestaurant('krispykreme')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #E21836;">🔴</div>
+                <div class="restaurant-box-content"><h3>Krispy Kreme</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="halfmillion" onclick="openRestaurant('halfmillion')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #000000;">⚫</div>
+                <div class="restaurant-box-content"><h3>1/2 Million</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="herfy" onclick="openRestaurant('herfy')">
+                 <div class="restaurant-box-img-placeholder" style="background-color: #DC143C;">🍔</div>
+                 <div class="restaurant-box-content"><h3>Herfy</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="kudu" onclick="openRestaurant('kudu')">
+                 <div class="restaurant-box-img-placeholder" style="background-color: #3CB371;">🥪</div>
+                 <div class="restaurant-box-content"><h3>Kudu</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="shawarmer" onclick="openRestaurant('shawarmer')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FFB700;">🌯</div>
+                <div class="restaurant-box-content"><h3>Shawarmer</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="mamanoura" onclick="openRestaurant('mamanoura')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #006400;">🥗</div>
+                <div class="restaurant-box-content"><h3>Mama Noura</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="alromansiah" onclick="openRestaurant('alromansiah')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #8B4513;">🍚</div>
+                <div class="restaurant-box-content"><h3>Al Romansiah</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="zaatarzeit" onclick="openRestaurant('zaatarzeit')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #556B2F;">🌿</div>
+                <div class="restaurant-box-content"><h3>Zaatar w Zeit</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="shawarmahouse" onclick="openRestaurant('shawarmahouse')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #C0C0C0;">🏠</div>
+                <div class="restaurant-box-content"><h3>Shawarma House</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="paul" onclick="openRestaurant('paul')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #F5DEB3;">🥐</div>
+                <div class="restaurant-box-content"><h3>Paul</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="burgerizzr" onclick="openRestaurant('burgerizzr')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #DC143C;">🥓</div>
+                <div class="restaurant-box-content"><h3>Burgerizzr</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="baskinrobbins" onclick="openRestaurant('baskinrobbins')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #FF66CC;">🍦</div>
+                <div class="restaurant-box-content"><h3>Baskin Robbins</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="altazaj" onclick="openRestaurant('altazaj')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #DAA520;">🔥</div>
+                <div class="restaurant-box-content"><h3>Al Tazaj</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="houseofshawarma" onclick="openRestaurant('houseofshawarma')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #A0522D;">🌯</div>
+                <div class="restaurant-box-content"><h3>House of Shawarma</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="blabn" onclick="openRestaurant('blabn')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #00BFFF;">🔵</div>
+                <div class="restaurant-box-content"><h3>BLABN</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="wahmi" onclick="openRestaurant('wahmi')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #000000;">🖤</div>
+                <div class="restaurant-box-content"><h3>Wahmi</h3></div>
+            </div>
+            <div class="restaurant-box" data-restaurant-id="falalfimar" onclick="openRestaurant('falalfimar')">
+                <div class="restaurant-box-img-placeholder" style="background-color: #808000;">🌱</div>
+                <div class="restaurant-box-content"><h3>Falal Fimar</h3></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-restaurant" class="page-content hidden">
+        <div class="back-btn" onclick="backToRestaurants()">← Back to Restaurants</div>
+        <h2 id="restaurant-title">Menu</h2>
+
+        <div class="search-container">
+            <input type="text" id="menu-item-search" onkeyup="filterMenuItems()" placeholder="Search menu items...">
+            <button class="search-button" onclick="filterMenuItems()">Search</button>
+        </div>
+
+        <div id="restaurant-menu"></div>
+    </div>
+
+    <div id="page-dashboard" class="page-content hidden">
+        <h2 style="margin-top: 0; border-bottom: none;">Daily Tracker</h2>
+
+        <div id="dashboard-metrics-grid">
+            <div class="metric-row" data-metric-id="price" data-metric-color="var(--brand-gold)">
+                <label>
+                    <span class="pin-toggle" data-metric-id="price" onclick="togglePin('price', this)">☆</span>
+                    Price (Budget)
+                    <span class="limit">SAR <span id="dash-price-consumed">0.00</span> / <span id="dash-price-limit">50.00</span></span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-price" class="metric-bar" style="background-color: var(--brand-gold);"></div></div>
+            </div>
+
+            <div class="metric-row" data-metric-id="calories" data-metric-color="var(--brand-green)">
+                <label>
+                    <span class="pin-toggle" data-metric-id="calories" onclick="togglePin('calories', this)">☆</span>
+                    Calories
+                    <span class="limit"><span id="dash-calories-consumed">0</span> / <span id="dash-calories-limit">2000</span> Kcal</span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-calories" class="metric-bar" style="background-color: var(--brand-green);"></div></div>
+            </div>
+
+            <div class="metric-row" data-metric-id="sodium" data-metric-color="var(--nutrient-orange)">
+                 <label>
+                    <span class="pin-toggle" data-metric-id="sodium" onclick="togglePin('sodium', this)">☆</span>
+                    Sodium
+                    <span class="limit"><span id="dash-sodium-consumed">0</span> / <span id="dash-sodium-limit">2300</span> mg</span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-sodium" class="metric-bar" style="background-color: var(--nutrient-orange);"></div></div>
+            </div>
+
+            <div class="metric-row" data-metric-id="sugar" data-metric-color="var(--nutrient-orange)">
+                <label>
+                    <span class="pin-toggle" data-metric-id="sugar" onclick="togglePin('sugar', this)">☆</span>
+                    Sugar
+                    <span class="limit"><span id="dash-sugar-consumed">0</span> / <span id="dash-sugar-limit">50</span> g</span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-sugar" class="metric-bar" style="background-color: var(--nutrient-orange);"></div></div>
+            </div>
+
+            <div class="metric-row" data-metric-id="fat" data-metric-color="var(--nutrient-orange)">
+                <label>
+                    <span class="pin-toggle" data-metric-id="fat" onclick="togglePin('fat', this)">☆</span>
+                    Total Fat
+                    <span class="limit"><span id="dash-fat-consumed">0</span> / <span id="dash-fat-limit">70</span> g</span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-fat" class="metric-bar" style="background-color: var(--nutrient-orange);"></div></div>
+            </div>
+
+             <div class="metric-row" data-metric-id="protein" data-metric-color="var(--nutrient-purple)">
+                <label>
+                    <span class="pin-toggle" data-metric-id="protein" onclick="togglePin('protein', this)">☆</span>
+                    Protein
+                    <span class="limit"><span id="dash-protein-consumed">0</span> / <span id="dash-protein-limit">100</span> g</span>
+                </label>
+                <div class="metric-bar-container"><div id="bar-protein" class="metric-bar" style="background-color: var(--nutrient-purple);"></div></div>
+            </div>
+        </div>
+
+        <h3 class="section-title">Your Active Goals:</h3>
+        <div id="custom-goals-list">
+        </div>
+        <div id="history-section">
+            <h3 class="section-title">Consumption History (Filtered by Pinned Metrics)</h3>
+            <div id="history-list">
+                </div>
+        </div>
+    </div>
+
+    <div id="page-profile" class="page-content hidden">
+        <h2 style="margin-top: 0; border-bottom: none;">Your Profile & Goals</h2>
+
+        <div class="profile-form-group">
+            <h3 style="margin-top: 0;">Personal Details</h3>
+            <label for="profile-age">Age (Years)</label>
+            <input type="number" id="profile-age" placeholder="e.g., 30" min="1">
+
+            <label for="profile-weight">Weight (kg)</label>
+            <input type="number" id="profile-weight" placeholder="e.g., 75.5" min="1" step="0.1">
+
+            <label for="profile-height">Height (cm)</label>
+            <input type="number" id="profile-height" placeholder="e.g., 175" min="1">
+
+            <label for="profile-gender">Gender</label>
+            <select id="profile-gender">
+                <option value="unset">Select...</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+
+            <button onclick="saveProfileDetails()">Save Profile</button>
+        </div>
+
+        <div class="profile-form-group">
+            <h3 style="margin-top: 0;">Budget Setup (SAR)</h3>
+            <label for="budget-amount">Budget Amount</label>
+            <input type="number" id="budget-amount" placeholder="e.g., 50.00" min="1" step="0.01">
+
+            <div class="budget-radio-group">
+                <input type="radio" id="budget-daily" name="budget-frequency" value="daily" checked>
+                <label for="budget-daily">Daily</label>
+
+                <input type="radio" id="budget-weekly" name="budget-frequency" value="weekly">
+                <label for="budget-weekly">Weekly</label>
+
+                <input type="radio" id="budget-monthly" name="budget-frequency" value="monthly">
+                <label for="budget-monthly">Monthly</label>
+            </div>
+
+            <button onclick="saveBudget()">Set Budget Goal</button>
+        </div>
+
+        <div class="profile-form-group">
+            <h3 style="margin-top: 0;">Custom Goals (Max 3)</h3>
+
+            <label for="custom-goals-select">Choose your goals (Hold Ctrl/Cmd to select multiple)</label>
+            <select id="custom-goals-select" multiple size="5" onchange="limitGoalSelection()">
+                </select>
+
+            <button onclick="saveCustomGoals()">Save Selected Goals</button>
+        </div>
+    </div>
+
+    <div id="page-history" class="page-content hidden">
+        <h2 style="margin-top: 0; border-bottom: none;">History & Trends</h2>
+
+        <div id="history-controls">
+            <select id="history-metric" onchange="renderHistoryChart()">
+                <option value="calories">Calories (Kcal)</option>
+                <option value="price">Budget (SAR)</option>
+                <option value="sodium">Sodium (mg)</option>
+                <option value="sugar">Sugar (g)</option>
+                <option value="fat">Total Fat (g)</option>
+                <option value="protein">Protein (g)</option>
+                <option value="count">Eating Frequency (Count)</option>
+            </select>
+
+            <select id="history-range" onchange="renderHistoryChart()">
+                <option value="7">Last 7 Days (1 Week)</option>
+                <option value="30">Last 30 Days (1 Month)</option>
+                <option value="90">Last 90 Days (3 Months)</option>
+                <option value="180">Last 180 Days (6 Months)</option>
+                <option value="365">Last 365 Days (1 Year)</option>
+            </select>
+        </div>
+
+        <div id="chart-placeholder">
+            [Placeholder for Chart Rendering]
+            <canvas id="historyChartCanvas" style="max-width: 100%; height: auto;"></canvas>
+        </div>
+    </div>
+
+    <div id="item-details-modal" class="hidden" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="document.getElementById('item-details-modal').classList.add('hidden')">&times;</span>
+            <h3 id="modal-item-name">Item Name</h3>
+            <p style="color:var(--brand-gold); font-weight: 600;">Original Price: SAR <span id="modal-item-price">0.00</span></p>
+
+            <div class="modal-form-group">
+                <label for="sharing-count">People Sharing this Item:</label>
+                <input type="number" id="sharing-count" value="1" min="1" max="10" step="1" onchange="updatePerPersonValues()">
+            </div>
+
+            <div class="nutrient-grid">
+                <div class="nutrient-row"><span>Calories</span> <strong><span id="modal-item-calories">0</span> Kcal</strong></div>
+                <div class="nutrient-row"><span>Total Fat</span> <strong><span id="modal-item-fat">0</span> g</strong></div>
+                <div class="nutrient-row"><span>Sodium</span> <strong><span id="modal-item-sodium">0</span> mg</strong></div>
+                <div class="nutrient-row"><span>Sugar</span> <strong><span id="modal-item-sugar">0</span> g</strong></div>
+                <div class="nutrient-row"><span>Carbs</span> <strong><span id="modal-item-carbs">0</span> g</strong></div>
+                <div class="nutrient-row"><span>Protein</span> <strong><span id="modal-item-protein">0</span> g</strong></div>
+            </div>
+
+            <p id="per-person-summary" style="margin-top: 10px; font-size: 0.9em; color: var(--text-dark); font-weight: 600;">(Original Item Totals)</p>
+
+            <button class="modal-add-btn" id="modal-add-button">Add to Daily Log (My Share)</button>
+        </div>
+    </div>
+
+    <div id="log-success-notification">
+        Item added successfully!
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_KEY = 'DineTrackData';
+        const PROFILE_STORAGE_KEY = 'DineTrackProfile';
+        const PINNED_METRICS_STORAGE_KEY = 'DineTrackPinnedMetrics';
+        const MAX_PINNED_METRICS = 3;
+
+        function getMillisecondsUntilMidnight() {
+            const now = new Date();
+            const midnight = new Date(now);
+            midnight.setDate(now.getDate() + 1);
+            midnight.setHours(0, 0, 0, 0);
+            return midnight.getTime() - now.getTime();
+        }
+
+        function setWithExpiry(key, value, ttl) {
+            const now = new Date();
+            const item = {
+                value: value,
+                expiry: now.getTime() + ttl,
+            };
+            localStorage.setItem(key, JSON.stringify(item));
+        }
+
+        function getWithExpiry(key) {
+            const itemStr = localStorage.getItem(key);
+            if (!itemStr) {
+                return null;
+            }
+            const item = JSON.parse(itemStr);
+            const now = new Date();
+            if (now.getTime() > item.expiry) {
+                localStorage.removeItem(key);
+                return null;
+            }
+            return item.value;
+        }
+
+        let allowedCalories = 2000;
+        let allowedBudget = 50.00;
+        const allowedSodium = 2300;
+        const allowedSugar = 50;
+        const allowedFat = 70;
+        const allowedProtein = 100;
+
+        let consumedCalories = 0;
+        let consumedBudget = 0.00;
+        let consumedSodium = 0;
+        let consumedSugar = 0;
+        let consumedFat = 0;
+        let consumedProtein = 0;
+        let consumptionHistory = [];
+
+        let currentRestaurantId = null;
+        let selectedItemDetails = null;
+        let pinnedMetrics = ['price', 'calories', 'protein'];
+
+        const metricDetails = {
+            'price': { name: 'SAR Budget', unit: 'SAR', consumedId: 'dash-price-consumed', allowedId: 'dash-price-limit', limit: allowedBudget, barColor: 'var(--brand-gold)', consumedValue: () => consumedBudget.toFixed(2), allowedValue: () => allowedBudget.toFixed(2) },
+            'calories': { name: 'Kcal Goal', unit: 'Kcal', consumedId: 'dash-calories-consumed', allowedId: 'dash-calories-limit', limit: allowedCalories, barColor: 'var(--brand-green)', consumedValue: () => consumedCalories, allowedValue: () => allowedCalories },
+            'sodium': { name: 'Sodium', unit: 'mg', consumedId: 'dash-sodium-consumed', allowedId: 'dash-sodium-limit', limit: allowedSodium, barColor: 'var(--nutrient-orange)', consumedValue: () => consumedSodium, allowedValue: () => allowedSodium },
+            'sugar': { name: 'Sugar', unit: 'g', consumedId: 'dash-sugar-consumed', allowedId: 'dash-sugar-limit', limit: allowedSugar, barColor: 'var(--nutrient-orange)', consumedValue: () => consumedSugar, allowedValue: () => allowedSugar },
+            'fat': { name: 'Total Fat', unit: 'g', consumedId: 'dash-fat-consumed', allowedId: 'dash-fat-limit', limit: allowedFat, barColor: 'var(--nutrient-orange)', consumedValue: () => consumedFat, allowedValue: () => allowedFat },
+            'protein': { name: 'Protein', unit: 'g', consumedId: 'dash-protein-consumed', allowedId: 'dash-protein-limit', limit: allowedProtein, barColor: 'var(--nutrient-purple)', consumedValue: () => consumedProtein, allowedValue: () => allowedProtein }
+        };
+
+        const goalOptions = [
+            "Limit high-sugar drinks to one per day.",
+            "Stay under 1500mg Sodium intake.",
+            "Eat at least one portion of vegetables/salad daily.",
+            "Keep daily spending on dining below SAR 30.",
+            "Choose a protein source over a deep-fried option."
+        ];
+
+        let userProfile = {
+            age: '',
+            weight: '',
+            height: '',
+            gender: 'unset',
+            budgetAmount: 50.00,
+            budgetFrequency: 'daily',
+            customGoals: []
+        };
+
+        const menuData = {
+       albaik: {
+        chicken: [
+            { name_en: "ALBAIK 4 Piece Chicken Meal", price_sar: 25.00, calories: 1000, fat: 65, carbs: 70, sugar: 5, sodium: 1100, protein: 55 },
+            { name_en: "ALBAIK 8 Piece Chicken Meal", price_sar: 45.00, calories: 2000, fat: 130, carbs: 140, sugar: 10, sodium: 2200, protein: 110 },
+            { name_en: "Super Baik Grilled Chicken", price_sar: 14.00, calories: 380, fat: 10, carbs: 35, sugar: 4, sodium: 700, protein: 35 },
+            { name_en: "10 Piece Chicken Nuggets Meal", price_sar: 18.50, calories: 1262, fat: 85, carbs: 80, sugar: 8, sodium: 1800, protein: 70 },
+            { name_en: "7 Piece Chicken Nuggets Meal", price_sar: 15.00, calories: 900, fat: 60, carbs: 55, sugar: 6, sodium: 1250, protein: 50 },
+            { name_en: "Fillet Nugget Snacks (4 Pcs)", price_sar: 8.00, calories: 350, fat: 20, carbs: 25, sugar: 2, sodium: 550, protein: 20 },
+            { name_en: "BAIKEEZ Chest", price_sar: 10.00, calories: 400, fat: 25, carbs: 30, sugar: 2, sodium: 650, protein: 25 },
+            { name_en: "BAIKEEZ Thighs", price_sar: 10.00, calories: 420, fat: 28, carbs: 25, sugar: 2, sodium: 700, protein: 22 },
+        ],
+        sandwiches_and_burgers: [
+            { name_en: "Chicken Fillet Sandwich", price_sar: 10.00, calories: 450, fat: 25, carbs: 35, sugar: 4, sodium: 750, protein: 22 },
+            { name_en: "Chicken Fillet Burger", price_sar: 11.00, calories: 480, fat: 28, carbs: 35, sugar: 4, sodium: 800, protein: 24 },
+            { name_en: "Big BAIK", price_sar: 15.00, calories: 700, fat: 45, carbs: 50, sugar: 7, sodium: 1000, protein: 35 },
+            { name_en: "Big BAIK with Cheese", price_sar: 17.00, calories: 750, fat: 48, carbs: 50, sugar: 7, sodium: 1100, protein: 40 },
+            { name_en: "Double BAIK", price_sar: 19.00, calories: 950, fat: 60, carbs: 55, sugar: 8, sodium: 1400, protein: 55 },
+            { name_en: "BAIKEEZ Burger with Lahaleebo Sauce", price_sar: 15.00, calories: 500, fat: 30, carbs: 40, sugar: 5, sodium: 850, protein: 25 },
+            { name_en: "Egg Sandwich", price_sar: 5.00, calories: 250, fat: 15, carbs: 20, sugar: 1, sodium: 300, protein: 12 },
+            { name_en: "Egg Sandwich with Cheese", price_sar: 6.00, calories: 300, fat: 18, carbs: 20, sugar: 1, sodium: 400, protein: 15 },
+            { name_en: "Egg Sandwich with Chicken and Cheese", price_sar: 8.00, calories: 350, fat: 20, carbs: 25, sugar: 2, sodium: 500, protein: 18 },
+        ],
+        seafood: [
+            { name_en: "12 Piece Jumbo Shrimp Meal", price_sar: 45.00, calories: 780, fat: 35, carbs: 70, sugar: 2, sodium: 1700, protein: 50 },
+            { name_en: "10 Piece Jumbo Shrimp Meal", price_sar: 35.00, calories: 650, fat: 30, carbs: 60, sugar: 2, sodium: 1500, protein: 40 },
+            { name_en: "Value Shrimp Meal (8 Pcs)", price_sar: 25.00, calories: 550, fat: 25, carbs: 50, sugar: 1, sodium: 1250, protein: 35 },
+            { name_en: "Super Baik Shrimp Sandwich", price_sar: 17.00, calories: 420, fat: 20, carbs: 40, sugar: 2, sodium: 850, protein: 25 },
+            { name_en: "Shrimp Sandwich", price_sar: 13.00, calories: 350, fat: 15, carbs: 35, sugar: 2, sodium: 750, protein: 20 },
+            { name_en: "Fish Fillet Meal (4 Pcs)", price_sar: 28.00, calories: 800, fat: 45, carbs: 75, sugar: 3, sodium: 1250, protein: 35 },
+            { name_en: "Fish Fillet Sandwich", price_sar: 10.00, calories: 400, fat: 20, carbs: 40, sugar: 3, sodium: 650, protein: 20 },
+            { name_en: "Fish Fillet Burger", price_sar: 11.00, calories: 430, fat: 22, carbs: 42, sugar: 3, sodium: 700, protein: 22 },
+        ],
+        falafel_and_shawerma: [
+            { name_en: "Falafel Meal (5 Pcs)", price_sar: 10.00, calories: 550, fat: 25, carbs: 60, sugar: 4, sodium: 800, protein: 15 },
+            { name_en: "Falafel Sandwich", price_sar: 4.00, calories: 300, fat: 15, carbs: 35, sugar: 3, sodium: 450, protein: 8 },
+            { name_en: "Falafel Nuggets (6 Pcs)", price_sar: 6.00, calories: 320, fat: 18, carbs: 30, sugar: 2, sodium: 500, protein: 10 },
+            { name_en: "Falafel Snacks (4 Pcs)", price_sar: 4.00, calories: 210, fat: 12, carbs: 20, sugar: 1, sodium: 350, protein: 6 },
+            { name_en: "ALBAIK Shawerma with Garlic Sauce", price_sar: 8.00, calories: 350, fat: 15, carbs: 30, sugar: 2, sodium: 650, protein: 20 },
+            { name_en: "Saj DeLite (Chicken)", price_sar: 10.00, calories: 300, fat: 10, carbs: 35, sugar: 1, sodium: 550, protein: 25 },
+            { name_en: "Tawuk (Chicken)", price_sar: 10.00, calories: 330, fat: 12, carbs: 30, sugar: 1, sodium: 600, protein: 28 },
+        ],
+        sides: [
+            { name_en: "French Fries", price_sar: 5.00, calories: 300, fat: 15, carbs: 40, sugar: 0, sodium: 200, protein: 4 },
+            { name_en: "Fries with Garlic Sauce", price_sar: 6.00, calories: 380, fat: 23, carbs: 40, sugar: 1, sodium: 350, protein: 4 },
+            { name_en: "Coleslaw Salad", price_sar: 5.00, calories: 150, fat: 10, carbs: 12, sugar: 8, sodium: 150, protein: 1 },
+            { name_en: "Corn on the Cob", price_sar: 7.00, calories: 180, fat: 5, carbs: 30, sugar: 5, sodium: 10, protein: 4 },
+            { name_en: "Corn in a Cup", price_sar: 5.00, calories: 150, fat: 4, carbs: 25, sugar: 4, sodium: 5, protein: 3 },
+            { name_en: "Hummus", price_sar: 3.00, calories: 100, fat: 6, carbs: 9, sugar: 0, sodium: 150, protein: 4 },
+            { name_en: "Bread Buns (2 Pcs)", price_sar: 2.00, calories: 150, fat: 2, carbs: 28, sugar: 3, sodium: 200, protein: 5 },
+        ],
+        sauces: [
+            { name_en: "Garlic Sauce", price_sar: 1.00, calories: 80, fat: 8, carbs: 1, sugar: 0, sodium: 100, protein: 0 },
+            { name_en: "Cocktail Sauce", price_sar: 1.00, calories: 60, fat: 5, carbs: 3, sugar: 3, sodium: 80, protein: 0 },
+            { name_en: "Nugget Sauce", price_sar: 1.00, calories: 70, fat: 6, carbs: 3, sugar: 3, sodium: 90, protein: 0 },
+            { name_en: "Tahina Sauce", price_sar: 1.00, calories: 90, fat: 9, carbs: 1, sugar: 0, sodium: 50, protein: 3 },
+            { name_en: "BBQ Baik", price_sar: 1.00, calories: 40, fat: 0, carbs: 9, sugar: 7, sodium: 150, protein: 0 },
+        ],
+        desserts: [
+            { name_en: "Chocolate Ice Cream", price_sar: 5.00, calories: 220, fat: 10, carbs: 30, sugar: 25, sodium: 80, protein: 4 },
+            { name_en: "Strawberry Ice Cream", price_sar: 5.00, calories: 200, fat: 9, carbs: 28, sugar: 24, sodium: 70, protein: 4 },
+            { name_en: "Vanilla Ice Cream", price_sar: 5.00, calories: 200, fat: 9, carbs: 28, sugar: 24, sodium: 70, protein: 4 },
+            { name_en: "ALBAIK Maamoul (Date)", price_sar: 2.00, calories: 120, fat: 6, carbs: 15, sugar: 8, sodium: 50, protein: 1 },
+        ],
+        drinks: [
+            { name_en: "Pepsi", price_sar: 5.00, calories: 250, fat: 0, carbs: 67, sugar: 67, sodium: 10, protein: 0 },
+            { name_en: "Pepsi - Diet", price_sar: 5.00, calories: 0, fat: 0, carbs: 0, sugar: 0, sodium: 10, protein: 0 },
+            { name_en: "Seven Up", price_sar: 5.00, calories: 240, fat: 0, carbs: 65, sugar: 65, sodium: 30, protein: 0 },
+            { name_en: "Seven Up Diet", price_sar: 5.00, calories: 0, fat: 0, carbs: 0, sugar: 0, sodium: 30, protein: 0 },
+            { name_en: "Mirinda", price_sar: 5.00, calories: 270, fat: 0, carbs: 70, sugar: 70, sodium: 15, protein: 0 },
+            { name_en: "Mirinda-Citrus", price_sar: 5.00, calories: 260, fat: 0, carbs: 68, sugar: 68, sodium: 15, protein: 0 },
+            { name_en: "Lipton Ice Tea Lemon", price_sar: 5.00, calories: 180, fat: 0, carbs: 45, sugar: 45, sodium: 5, protein: 0 },
+            { name_en: "Lipton Ice Tea Peach", price_sar: 5.00, calories: 190, fat: 0, carbs: 48, sugar: 48, sodium: 5, protein: 0 },
+            { name_en: "Orange Juice", price_sar: 6.00, calories: 140, fat: 0, carbs: 32, sugar: 30, sodium: 0, protein: 2 },
+            { name_en: "Apple Juice", price_sar: 6.00, calories: 130, fat: 0, carbs: 30, sugar: 28, sodium: 0, protein: 1 },
+            { name_en: "Mixed Fruit Juice", price_sar: 6.00, calories: 150, fat: 0, carbs: 35, sugar: 33, sodium: 0, protein: 1 },
+            { name_en: "Shani", price_sar: 5.00, calories: 220, fat: 0, carbs: 55, sugar: 55, sodium: 10, protein: 0 },
+            { name_en: "Berain water", price_sar: 1.00, calories: 0, fat: 0, carbs: 0, sugar: 0, sodium: 0, protein: 0 },
+        ],
+    },
+mcdonalds: {
+        limited_time_offer: [
+            { name_en: "Filet-O-Fish", price_sar: 15.00, calories: 370, fat: 17, carbs: 38, sugar: 5, sodium: 600, protein: 16 },
+            { name_en: "Spicy Big Tasty Chicken", price_sar: 25.00, calories: 750, fat: 45, carbs: 55, sugar: 10, sodium: 1200, protein: 35 },
+            { name_en: "Jalapeño Cheese Bites (5 Pcs)", price_sar: 12.00, calories: 250, fat: 15, carbs: 20, sugar: 2, sodium: 500, protein: 10 },
+            { name_en: "Karak Tea", price_sar: 8.00, calories: 150, fat: 6, carbs: 20, sugar: 18, sodium: 50, protein: 4 },
+            { name_en: "Lotus Biscoff® McBites", price_sar: 10.00, calories: 300, fat: 15, carbs: 35, sugar: 20, sodium: 150, protein: 3 },
+            { name_en: "Wedges Fries (Medium)", price_sar: 10.00, calories: 400, fat: 20, carbs: 50, sugar: 1, sodium: 300, protein: 5 },
+            { name_en: "Spicy Big Tasty Sandwich", price_sar: 28.00, calories: 850, fat: 55, carbs: 55, sugar: 12, sodium: 1300, protein: 40 },
+        ],
+        sandwiches: [
+            { name_en: "Big Mac®", price_sar: 22.00, calories: 550, fat: 29, carbs: 46, sugar: 9, sodium: 1050, protein: 25 },
+            { name_en: "Quarter Pounder", price_sar: 20.00, calories: 520, fat: 26, carbs: 40, sugar: 8, sodium: 1100, protein: 28 },
+            { name_en: "Big Tasty", price_sar: 28.00, calories: 800, fat: 50, carbs: 50, sugar: 10, sodium: 1250, protein: 38 },
+            { name_en: "Big Tasty Chicken", price_sar: 26.00, calories: 720, fat: 40, carbs: 55, sugar: 10, sodium: 1150, protein: 35 },
+            { name_en: "McCrispy Chicken Deluxe", price_sar: 24.00, calories: 600, fat: 30, carbs: 55, sugar: 8, sodium: 950, protein: 30 },
+            { name_en: "Spicy McChicken", price_sar: 17.00, calories: 420, fat: 20, carbs: 42, sugar: 6, sodium: 850, protein: 18 },
+            { name_en: "McChicken®", price_sar: 15.00, calories: 400, fat: 18, carbs: 42, sugar: 6, sodium: 800, protein: 15 },
+            { name_en: "Grand Chicken Special", price_sar: 26.00, calories: 650, fat: 35, carbs: 50, sugar: 7, sodium: 1100, protein: 32 },
+            { name_en: "Chicken Mac", price_sar: 20.00, calories: 500, fat: 25, carbs: 45, sugar: 8, sodium: 900, protein: 22 },
+            { name_en: "Chicken Chipotle", price_sar: 16.00, calories: 480, fat: 24, carbs: 40, sugar: 6, sodium: 750, protein: 25 },
+            { name_en: "Peri Peri Chicken", price_sar: 17.00, calories: 500, fat: 26, carbs: 40, sugar: 6, sodium: 780, protein: 26 },
+            { name_en: "McRoyale", price_sar: 23.00, calories: 580, fat: 33, carbs: 40, sugar: 8, sodium: 1000, protein: 28 },
+            { name_en: "Chicken McArabia", price_sar: 18.00, calories: 500, fat: 25, carbs: 45, sugar: 4, sodium: 800, protein: 25 },
+            { name_en: "Double Cheeseburger", price_sar: 12.00, calories: 440, fat: 22, carbs: 35, sugar: 7, sodium: 750, protein: 25 },
+            { name_en: "Cheeseburger", price_sar: 7.00, calories: 300, fat: 12, carbs: 30, sugar: 6, sodium: 550, protein: 15 },
+            { name_en: "Chicken Burger", price_sar: 8.00, calories: 320, fat: 15, carbs: 35, sugar: 5, sodium: 600, protein: 12 },
+            { name_en: "Mini Arabia", price_sar: 10.00, calories: 300, fat: 14, carbs: 30, sugar: 3, sodium: 500, protein: 15 },
+        ],
+        mcwraps: [
+            { name_en: "McWrap Peri Peri", price_sar: 18.00, calories: 480, fat: 25, carbs: 45, sugar: 5, sodium: 800, protein: 20 },
+            { name_en: "McWrap Chicken (Regular)", price_sar: 16.00, calories: 450, fat: 22, carbs: 40, sugar: 4, sodium: 750, protein: 18 },
+        ],
+        sides: [
+            { name_en: "World Famous Fries® (Large)", price_sar: 10.00, calories: 510, fat: 24, carbs: 67, sugar: 0, sodium: 350, protein: 6 },
+            { name_en: "Chicken McNuggets (6 Pcs)", price_sar: 15.00, calories: 280, fat: 16, carbs: 15, sugar: 0, sodium: 500, protein: 14 },
+            { name_en: "3pc McWings", price_sar: 12.00, calories: 240, fat: 15, carbs: 10, sugar: 0, sodium: 400, protein: 15 },
+            { name_en: "2 pcs Chicken Strips", price_sar: 10.00, calories: 220, fat: 10, carbs: 15, sugar: 0, sodium: 450, protein: 18 },
+            { name_en: "Chicken Caesar Salad (without dressing)", price_sar: 25.00, calories: 200, fat: 8, carbs: 10, sugar: 4, sodium: 300, protein: 25 },
+            { name_en: "Apple Bites", price_sar: 4.00, calories: 30, fat: 0, carbs: 7, sugar: 5, sodium: 0, protein: 0 },
+            { name_en: "Pineapple sticks", price_sar: 5.00, calories: 40, fat: 0, carbs: 10, sugar: 8, sodium: 0, protein: 0 },
+        ],
+        happy_meal: [
+            { name_en: "Happy Meal: Chicken Burger and Fries", price_sar: 15.00, calories: 500, fat: 25, carbs: 55, sugar: 7, sodium: 750, protein: 15 },
+            { name_en: "Happy Meal: Chicken McNuggets and Fries", price_sar: 18.00, calories: 550, fat: 30, carbs: 50, sugar: 5, sodium: 800, protein: 20 },
+            { name_en: "Happy Meal: Cheeseburger and Fries", price_sar: 17.00, calories: 600, fat: 30, carbs: 60, sugar: 9, sodium: 850, protein: 20 },
+        ],
+        desserts: [
+            { name_en: "Oreo McFlurry", price_sar: 10.00, calories: 330, fat: 12, carbs: 50, sugar: 40, sodium: 180, protein: 8 },
+            { name_en: "McFlurry KitKat", price_sar: 10.00, calories: 350, fat: 14, carbs: 50, sugar: 45, sodium: 150, protein: 7 },
+            { name_en: "Chocolate Sundae", price_sar: 8.00, calories: 280, fat: 8, carbs: 45, sugar: 35, sodium: 100, protein: 7 },
+            { name_en: "Vanilla Cone", price_sar: 4.00, calories: 150, fat: 4, carbs: 25, sugar: 18, sodium: 70, protein: 4 },
+            { name_en: "Twister Cone (Vanila&chocolate)", price_sar: 5.00, calories: 170, fat: 5, carbs: 28, sugar: 20, sodium: 75, protein: 5 },
+        ],
+        sauces: [
+            { name_en: "Big Tasty Sauce", price_sar: 1.00, calories: 100, fat: 10, carbs: 2, sugar: 1, sodium: 150, protein: 0 },
+            { name_en: "BBQ Sauce (Per Sachet)", price_sar: 1.00, calories: 45, fat: 0, carbs: 11, sugar: 9, sodium: 200, protein: 0 },
+            { name_en: "Peri Peri Sauce", price_sar: 1.00, calories: 50, fat: 4, carbs: 3, sugar: 2, sodium: 180, protein: 0 },
+            { name_en: "Garlic Mayo Sauce", price_sar: 1.00, calories: 120, fat: 13, carbs: 1, sugar: 0, sodium: 100, protein: 0 },
+            { name_en: "Asian Seasoning", price_sar: 1.00, calories: 10, fat: 0, carbs: 2, sugar: 0, sodium: 300, protein: 0 },
+        ],
+        beverages: [
+            { name_en: "Coca-Cola™ Cup (Medium)", price_sar: 5.00, calories: 150, fat: 0, carbs: 40, sugar: 40, sodium: 5, protein: 0 },
+            { name_en: "Sprite Cup (Medium)", price_sar: 5.00, calories: 140, fat: 0, carbs: 38, sugar: 38, sodium: 10, protein: 0 },
+            { name_en: "Fanta Orange (Medium)", price_sar: 5.00, calories: 170, fat: 0, carbs: 45, sugar: 45, sodium: 10, protein: 0 },
+            { name_en: "Coca-Cola™ Zero Calories (Medium)", price_sar: 5.00, calories: 0, fat: 0, carbs: 0, sugar: 0, sodium: 5, protein: 0 },
+            { name_en: "Water (Bottle)", price_sar: 2.00, calories: 0, fat: 0, carbs: 0, sugar: 0, sodium: 0, protein: 0 },
+            { name_en: "Minute Maid Orange Juice", price_sar: 6.00, calories: 150, fat: 0, carbs: 35, sugar: 30, sodium: 0, protein: 2 },
+            { name_en: "Choco Milk", price_sar: 5.00, calories: 180, fat: 5, carbs: 25, sugar: 20, sodium: 100, protein: 8 },
+        ],
+        mccafe_hot: [
+            { name_en: "Hot Spanish Latte (Small)", price_sar: 18.00, calories: 180, fat: 8, carbs: 20, sugar: 18, sodium: 70, protein: 6 },
+            { name_en: "Cappuccino (Small)", price_sar: 15.00, calories: 100, fat: 5, carbs: 10, sugar: 8, sodium: 60, protein: 6 },
+            { name_en: "Latte (Small)", price_sar: 15.00, calories: 120, fat: 6, carbs: 12, sugar: 10, sodium: 70, protein: 7 },
+            { name_en: "Americano (Small)", price_sar: 10.00, calories: 5, fat: 0, carbs: 1, sugar: 0, sodium: 0, protein: 0 },
+            { name_en: "Hot Chocolate (Small)", price_sar: 16.00, calories: 220, fat: 8, carbs: 30, sugar: 25, sodium: 100, protein: 8 },
+        ],
+        mccafe_cold: [
+            { name_en: "Iced Spanish Latte (Small)", price_sar: 20.00, calories: 200, fat: 9, carbs: 25, sugar: 20, sodium: 80, protein: 7 },
+            { name_en: "Caramel Frappe (Medium)", price_sar: 22.00, calories: 450, fat: 18, carbs: 65, sugar: 55, sodium: 200, protein: 8 },
+            { name_en: "Mocha Frappe (Medium)", price_sar: 22.00, calories: 400, fat: 16, carbs: 60, sugar: 50, sodium: 180, protein: 7 },
+            { name_en: "Iced Americano (Medium)", price_sar: 12.00, calories: 5, fat: 0, carbs: 1, sugar: 0, sodium: 0, protein: 0 },
+            { name_en: "Strawberry Banna Smoothie", price_sar: 20.00, calories: 250, fat: 2, carbs: 55, sugar: 45, sodium: 50, protein: 5 },
+        ],
+        mccafe_treats: [
+            { name_en: "Mini Oreo Donut", price_sar: 6.00, calories: 200, fat: 10, carbs: 25, sugar: 15, sodium: 150, protein: 3 },
+            { name_en: "Cheese Croissant", price_sar: 10.00, calories: 350, fat: 20, carbs: 30, sugar: 5, sodium: 400, protein: 10 },
+            { name_en: "Chocolate Croissant", price_sar: 10.00, calories: 380, fat: 22, carbs: 35, sugar: 12, sodium: 200, protein: 6 },
+            { name_en: "Double Chocolate cookie", price_sar: 8.00, calories: 280, fat: 14, carbs: 35, sugar: 20, sodium: 150, protein: 4 },
+        ],
+    },
+            kfc: {
+                meals: [
+                    { name_en: "2 Pcs Original Recipe Meal", price_sar: 30.00, calories: 650, fat: 35, carbs: 40, sugar: 3, sodium: 1300, protein: 45 },
+                    { name_en: "Twister Sandwich", price_sar: 18.00, calories: 480, fat: 25, carbs: 35, sugar: 4, sodium: 900, protein: 28 },
+                ],
+                sides: [
+                    { name_en: "Coleslaw (Regular)", price_sar: 6.00, calories: 120, fat: 8, carbs: 10, sugar: 8, sodium: 150, protein: 1 },
+                ]
+            },
+            burgerking: {
+                burgers: [
+                    { name_en: "Whopper", price_sar: 25.00, calories: 670, fat: 40, carbs: 49, sugar: 11, sodium: 980, protein: 30 },
+                    { name_en: "Chicken Royale", price_sar: 20.00, calories: 450, fat: 23, carbs: 40, sugar: 7, sodium: 850, protein: 20 },
+                ]
+            },
+            pizzahut: {
+                pizzas: [
+                    { name_en: "Medium Super Supreme Pan Pizza", price_sar: 45.00, calories: 350, fat: 15, carbs: 40, sugar: 5, sodium: 800, protein: 18 },
+                    { name_en: "Small Veggie Lovers Thin Crust", price_sar: 30.00, calories: 250, fat: 10, carbs: 30, sugar: 4, sodium: 600, protein: 12 },
+                ]
+            },
+            dominos: {
+                pizzas: [
+                    { name_en: "Medium Pepperoni Hand Tossed", price_sar: 40.00, calories: 320, fat: 14, carbs: 38, sugar: 4, sodium: 750, protein: 15 },
+                    { name_en: "Small Chicken Feast Classic Crust", price_sar: 35.00, calories: 280, fat: 12, carbs: 35, sugar: 3, sodium: 650, protein: 14 },
+                ]
+            },
+            subway: {
+                sandwiches: [
+                    { name_en: "6-inch Turkey Breast Sandwich", price_sar: 15.00, calories: 280, fat: 4, carbs: 46, sugar: 7, sodium: 700, protein: 18 },
+                    { name_en: "6-inch Meatball Marinara", price_sar: 18.00, calories: 480, fat: 20, carbs: 50, sugar: 12, sodium: 1000, protein: 22 },
+                ]
+            },
+            texaschicken: {
+                chicken: [
+                    { name_en: "2 Pcs Fried Chicken Combo", price_sar: 28.00, calories: 750, fat: 45, carbs: 55, sugar: 2, sodium: 1200, protein: 40 },
+                ],
+                sides: [
+                    { name_en: "Honey-Butter Biscuit", price_sar: 5.00, calories: 230, fat: 13, carbs: 25, sugar: 8, sodium: 450, protein: 4 },
+                ]
+            },
+            starbucks: {
+                drinks: [
+                    { name_en: "Caramel Macchiato (Grande)", price_sar: 22.00, calories: 240, fat: 7, carbs: 35, sugar: 33, sodium: 100, protein: 10 },
+                    { name_en: "Cafe Latte (Tall)", price_sar: 18.00, calories: 150, fat: 5, carbs: 15, sugar: 14, sodium: 70, protein: 8 },
+                ],
+                food: [
+                    { name_en: "Blueberry Muffin", price_sar: 12.00, calories: 380, fat: 18, carbs: 50, sugar: 30, sodium: 350, protein: 5 },
+                ]
+            },
+            dunkin: {
+                donuts: [
+                    { name_en: "Glazed Donut", price_sar: 5.00, calories: 240, fat: 11, carbs: 32, sugar: 13, sodium: 230, protein: 3 },
+                ],
+                drinks: [
+                    { name_en: "Iced Latte (Medium)", price_sar: 15.00, calories: 120, fat: 4, carbs: 14, sugar: 13, sodium: 60, protein: 7 },
+                ]
+            },
+            costacoffee: {
+                drinks: [
+                    { name_en: "Flat White (Med)", price_sar: 18.00, calories: 130, fat: 7, carbs: 10, sugar: 9, sodium: 40, protein: 7 },
+                ],
+                food: [
+                    { name_en: "Chicken & Mushroom Toastie", price_sar: 25.00, calories: 450, fat: 20, carbs: 45, sugar: 3, sodium: 750, protein: 25 },
+                ]
+            },
+            timhortons: {
+                donuts: [
+                    { name_en: "Maple Dip Donut", price_sar: 6.00, calories: 280, fat: 14, carbs: 35, sugar: 18, sodium: 200, protein: 4 },
+                ],
+                drinks: [
+                    { name_en: "Iced Capp (Med)", price_sar: 16.00, calories: 360, fat: 14, carbs: 55, sugar: 45, sodium: 150, protein: 7 },
+                ]
+            },
+            cinnabon: {
+                pastries: [
+                    { name_en: "Classic Cinnabon Roll", price_sar: 18.00, calories: 880, fat: 36, carbs: 130, sugar: 75, sodium: 750, protein: 12 },
+                ]
+            },
+            krispykreme: {
+                donuts: [
+                    { name_en: "Original Glazed Doughnut", price_sar: 5.00, calories: 190, fat: 10, carbs: 22, sugar: 10, sodium: 90, protein: 2 },
+                ]
+            },
+            halfmillion: {
+                drinks: [
+                    { name_en: "Cold Brew Coffee", price_sar: 15.00, calories: 5, fat: 0, carbs: 1, sugar: 0, sodium: 0, protein: 0 },
+                    { name_en: "Pistachio Latte (Hot)", price_sar: 25.00, calories: 350, fat: 18, carbs: 40, sugar: 35, sodium: 150, protein: 10 },
+                ]
+            },
+            herfy: {
+                burgers: [
+                    { name_en: "Herfy Classic Beef Burger", price_sar: 18.00, calories: 700, fat: 40, carbs: 45, sugar: 6, sodium: 1000, protein: 35 },
+                    { name_en: "Chicken Fillet Sandwich", price_sar: 15.00, calories: 450, fat: 20, carbs: 40, sugar: 5, sodium: 750, protein: 20 }
+                ],
+                sides: [
+                    { name_en: "French Fries (Large)", price_sar: 8.00, calories: 400, fat: 20, carbs: 50, sugar: 0, sodium: 300, protein: 5 }
+                ]
+            },
+            kudu: {
+                sandwiches: [
+                    { name_en: "Kudu Chicken Sandwich", price_sar: 20.00, calories: 600, fat: 35, carbs: 40, sugar: 4, sodium: 850, protein: 30 },
+                    { name_en: "Meat Steak Sandwich", price_sar: 22.00, calories: 750, fat: 45, carbs: 45, sugar: 5, sodium: 1100, protein: 35 },
+                ]
+            },
+            shawarmer: {
+                shawarma: [
+                    { name_en: "Araby Chicken Shawarma Plate", price_sar: 28.00, calories: 700, fat: 35, carbs: 50, sugar: 3, sodium: 1400, protein: 35 },
+                    { name_en: "Classic Shawarmer Wrap", price_sar: 12.00, calories: 380, fat: 15, carbs: 35, sugar: 1, sodium: 750, protein: 20 },
+                ]
+            },
+            mamanoura: {
+                falafel: [
+                    { name_en: "Falafel Sandwich (Regular)", price_sar: 5.00, calories: 350, fat: 15, carbs: 40, sugar: 2, sodium: 550, protein: 10 },
+                ],
+                shawarma: [
+                    { name_en: "Chicken Shawarma (Saj)", price_sar: 10.00, calories: 320, fat: 12, carbs: 30, sugar: 1, sodium: 600, protein: 20 },
+                ]
+            },
+            alromansiah: {
+                rice_meals: [
+                    { name_en: "Mandhi Meat (Small)", price_sar: 50.00, calories: 950, fat: 45, carbs: 90, sugar: 2, sodium: 1200, protein: 50 },
+                    { name_en: "Madfoon Chicken (Half)", price_sar: 40.00, calories: 800, fat: 35, carbs: 80, sugar: 1, sodium: 1000, protein: 45 },
+                ]
+            },
+            zaatarzeit: {
+                wraps: [
+                    { name_en: "Grilled Halloumi Wrap", price_sar: 28.00, calories: 480, fat: 25, carbs: 45, sugar: 6, sodium: 850, protein: 20 },
+                ],
+                salads: [
+                    { name_en: "Fattoush Salad", price_sar: 22.00, calories: 300, fat: 15, carbs: 35, sugar: 8, sodium: 450, protein: 5 },
+                ]
+            },
+            shawarmahouse: {
+                shawarma: [
+                    { name_en: "Lebanese Chicken Shawarma (Large)", price_sar: 18.00, calories: 400, fat: 20, carbs: 30, sugar: 2, sodium: 800, protein: 25 },
+                ]
+            },
+            paul: {
+                bakery: [
+                    { name_en: "Almond Croissant", price_sar: 15.00, calories: 420, fat: 25, carbs: 40, sugar: 18, sodium: 200, protein: 7 },
+                ],
+                sandwiches: [
+                    { name_en: "Chicken & Avocado Sandwich", price_sar: 35.00, calories: 550, fat: 30, carbs: 45, sugar: 5, sodium: 900, protein: 28 },
+                ]
+            },
+            burgerizzr: {
+                burgers: [
+                    { name_en: "Burgerizzr Burger", price_sar: 25.00, calories: 750, fat: 50, carbs: 40, sugar: 8, sodium: 1100, protein: 35 },
+                ]
+            },
+            baskinrobbins: {
+                icecream: [
+                    { name_en: "Single Scoop Pralines 'n Cream", price_sar: 12.00, calories: 280, fat: 15, carbs: 30, sugar: 25, sodium: 150, protein: 5 },
+                ]
+            },
+            altazaj: {
+                chicken: [
+                    { name_en: "Half Grilled Chicken Meal", price_sar: 35.00, calories: 700, fat: 30, carbs: 50, sugar: 3, sodium: 1000, protein: 55 },
+                ]
+            },
+            houseofshawarma: {
+                shawarma: [
+                    { name_en: "Jumbo Chicken Shawarma", price_sar: 15.00, calories: 550, fat: 25, carbs: 40, sugar: 2, sodium: 1200, protein: 30 },
+                    { name_en: "Classic Meat Shawarma", price_sar: 12.00, calories: 450, fat: 20, carbs: 35, sugar: 1, sodium: 900, protein: 25 }
+                ]
+            },
+            blabn: {
+                sandwiches: [
+                    { name_en: "BLABN Sandwich", price_sar: 18.00, calories: 500, fat: 25, carbs: 45, sugar: 5, sodium: 800, protein: 20 },
+                ]
+            },
+            wahmi: {
+                burgers: [
+                    { name_en: "Wahmi Beef Burger", price_sar: 28.00, calories: 800, fat: 55, carbs: 45, sugar: 7, sodium: 1200, protein: 40 },
+                ]
+            },
+            falalfimar: {
+                falafel: [
+                    { name_en: "Fimar Falafel Platter", price_sar: 20.00, calories: 600, fat: 30, carbs: 60, sugar: 4, sodium: 900, protein: 15 },
+                ]
+            }
+        };
+
+        const sectionTitles = {
+            albaik: {
+                chicken: "Fried Chicken Meals & Nuggets",
+                seafood: "Seafood Meals & Sandwiches",
+                sandwiches_and_burgers: "Sandwiches & Burgers",
+                falafel_and_shawerma: "Falafel & Shawerma",
+                sides: "Sides & Salads",
+                sauces: "Sauces",
+                desserts: "Desserts & Ice Cream",
+                drinks: "Drinks"
+        },
+        mcdonalds: {
+            limited_time_offer: "Limited Time Offers",
+            sandwiches: "Signature Sandwiches & Burgers",
+            mcwraps: "McWraps",
+            sides: "Sides & Salads",
+            happy_meal: "Happy Meals",
+            desserts: "Desserts & McFlurry",
+            sauces: "Sauces (Per Sachet)",
+            beverages: "Fountain & Bottled Drinks",
+            mccafe_hot: "McCafé Hot Beverages",
+            mccafe_cold: "McCafé Cold Beverages & Frappes",
+            mccafe_treats: "McCafé Baked Treats",
+        },
+        kfc: { meals: "Chicken Meals", sides: "Sides" },
+            burgerking: { burgers: "Burgers" },
+            pizzahut: { pizzas: "Pizzas (Per Slice)" },
+            dominos: { pizzas: "Pizzas (Per Slice)" },
+            subway: { sandwiches: "Sub Sandwiches" },
+            texaschicken: { chicken: "Fried Chicken", sides: "Sides" },
+            starbucks: { drinks: "Beverages", food: "Food & Pastries" },
+            dunkin: { donuts: "Donuts", drinks: "Drinks" },
+            costacoffee: { drinks: "Beverages", food: "Food & Sandwiches" },
+            timhortons: { donuts: "Donuts", drinks: "Iced Drinks" },
+            cinnabon: { pastries: "Signature Rolls" },
+            krispykreme: { donuts: "Doughnuts" },
+            halfmillion: { drinks: "Signature Beverages" },
+            herfy: { burgers: "Burgers", sides: "Sides" },
+            kudu: { sandwiches: "Kudu Sandwiches" },
+            shawarmer: { shawarma: "Shawarma Wraps & Plates" },
+            mamanoura: { falafel: "Falafel", shawarma: "Shawarma" },
+            alromansiah: { rice_meals: "Traditional Rice Meals" },
+            zaatarzeit: { wraps: "Wraps & Manakeesh", salads: "Salads" },
+            shawarmahouse: { shawarma: "Shawarma" },
+            paul: { bakery: "Bakery", sandwiches: "Sandwiches" },
+            burgerizzr: { burgers: "Burgers" },
+            baskinrobbins: { icecream: "Ice Cream Scoops" },
+            altazaj: { chicken: "Grilled Chicken" },
+            houseofshawarma: { shawarma: "Shawarma" },
+            blabn: { sandwiches: "BLABN Sandwiches" },
+            wahmi: { burgers: "Burgers" },
+            falalfimar: { falafel: "Falafel" }
+        };
+
+
+        function saveDataToLocalStorage() {
+            const dataToSave = {
+                consumedCalories,
+                consumedBudget,
+                consumedSodium,
+                consumedSugar,
+                consumedFat,
+                consumedProtein,
+                consumptionHistory
+            };
+            const ttl = getMillisecondsUntilMidnight();
+            setWithExpiry(LOCAL_STORAGE_KEY, dataToSave, ttl);
+        }
+
+        function loadPinnedMetrics() {
+            const storedPins = localStorage.getItem(PINNED_METRICS_STORAGE_KEY);
+            if (storedPins) {
+                pinnedMetrics = JSON.parse(storedPins).slice(0, MAX_PINNED_METRICS);
+            }
+        }
+
+        function savePinnedMetrics() {
+            if (pinnedMetrics.length > MAX_PINNED_METRICS) {
+                 pinnedMetrics = pinnedMetrics.slice(0, MAX_PINNED_METRICS);
+            }
+            localStorage.setItem(PINNED_METRICS_STORAGE_KEY, JSON.stringify(pinnedMetrics));
+        }
+
+        function loadDataFromLocalStorage() {
+            const storedData = getWithExpiry(LOCAL_STORAGE_KEY);
+            if (storedData) {
+                consumedCalories = storedData.consumedCalories;
+                consumedBudget = storedData.consumedBudget;
+                consumedSodium = storedData.consumedSodium;
+                consumedSugar = storedData.consumedSugar;
+                consumedFat = storedData.consumedFat;
+                consumedProtein = storedData.consumedProtein || 0;
+                consumptionHistory = storedData.consumptionHistory;
+            } else {
+                console.log("Tracking data reset (new day started).");
+            }
+        }
+
+        function loadProfile() {
+            const storedProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
+            if (storedProfile) {
+                userProfile = JSON.parse(storedProfile);
+                allowedBudget = userProfile.budgetAmount || 50.00;
+                metricDetails['price'].limit = allowedBudget;
+                if (userProfile.customGoals.length > MAX_PINNED_METRICS) {
+                     userProfile.customGoals = userProfile.customGoals.slice(0, MAX_PINNED_METRICS);
+                     saveProfile();
+                }
+            } else {
+                userProfile.customGoals = [];
+            }
+            renderGoalOptions();
+        }
+
+        function saveProfile() {
+            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+        }
+
+        function showSuccessNotification(message) {
+            const notification = document.getElementById('log-success-notification');
+            notification.innerText = message;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function togglePin(metricId, element) {
+            const index = pinnedMetrics.indexOf(metricId);
+
+            if (index === -1) {
+                if (pinnedMetrics.length < MAX_PINNED_METRICS) {
+                    pinnedMetrics.push(metricId);
+                    element.classList.add('pinned');
+                    element.innerHTML = '⭐';
+                    savePinnedMetrics();
+                } else {
+                    alert(`You can only pin a maximum of ${MAX_PINNED_METRICS} metrics to the main page.`);
+                    return;
+                }
+            } else {
+                pinnedMetrics.splice(index, 1);
+                element.classList.remove('pinned');
+                element.innerHTML = '☆';
+                savePinnedMetrics();
+            }
+            renderPinnedTrackers();
+            renderHistory();
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            document.querySelectorAll('.pin-toggle').forEach(pin => {
+                const metricId = pin.getAttribute('data-metric-id');
+                if (pinnedMetrics.includes(metricId)) {
+                    pin.classList.add('pinned');
+                    pin.innerHTML = '⭐';
+                } else {
+                    pin.classList.remove('pinned');
+                    pin.innerHTML = '☆';
+                }
+            });
+        }
+
+        function renderPinnedTrackers() {
+            const container = document.getElementById('pinned-tracker-container');
+            container.innerHTML = '';
+
+            const ctaButton = document.getElementById('add-metrics-cta');
+            const metricsToDisplay = pinnedMetrics.slice(0, MAX_PINNED_METRICS);
+
+            if (metricsToDisplay.length === 0) {
+                 ctaButton.style.display = 'block';
+                 container.style.display = 'none';
+                 return;
+            } else {
+                 ctaButton.style.display = 'none';
+                 container.style.display = 'flex';
+            }
+
+            metricsToDisplay.forEach(id => {
+                const detail = metricDetails[id];
+                if (!detail) return;
+
+                let consumed;
+                switch(id) {
+                    case 'price': consumed = consumedBudget; break;
+                    case 'calories': consumed = consumedCalories; break;
+                    case 'sodium': consumed = consumedSodium; break;
+                    case 'sugar': consumed = consumedSugar; break;
+                    case 'fat': consumed = consumedFat; break;
+                    case 'protein': consumed = consumedProtein; break;
+                    default: consumed = 0;
+                }
+
+                const limit = detail.limit;
+                const barId = `pinned-bar-${id}`;
+
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'tracker-card';
+
+                cardDiv.innerHTML = `
+                    <h3>${detail.name}</h3>
+                    <div class="tracker-bar-container">
+                        <div id="${barId}" class="tracker-bar" style="background-color: ${detail.barColor};"></div>
+                    </div>
+                    <div class="tracker-info">
+                        <span class="consumed-value">${detail.consumedValue()}</span> <span class="allowed-unit">/ ${detail.allowedValue()} ${detail.unit}</span>
+                    </div>
+                `;
+
+                container.appendChild(cardDiv);
+
+                updateBarProgress(barId, consumed, limit, detail.barColor);
+            });
+        }
+
+        function addItemToLog(item) {
+            if (!item || !item.name_en) {
+                console.error("Error: Attempted to log an invalid item.", item);
+                return;
+            }
+
+            const shareCountElement = document.getElementById('sharing-count');
+            let shareCount = parseInt(shareCountElement.value);
+
+            if (isNaN(shareCount) || shareCount < 1) {
+                shareCount = 1;
+                shareCountElement.value = 1;
+            }
+
+            const multiplier = 1 / shareCount;
+
+            const sharedPrice = item.price_sar * multiplier;
+            const sharedCalories = item.calories * multiplier;
+            const sharedSodium = item.sodium * multiplier;
+            const sharedSugar = item.sugar * multiplier;
+            const sharedFat = item.fat * multiplier;
+            const sharedProtein = item.protein * multiplier;
+            const sharedCarbs = item.carbs * multiplier;
+
+            consumedCalories += sharedCalories;
+            consumedBudget += sharedPrice;
+            consumedSodium += sharedSodium;
+            consumedSugar += sharedSugar;
+            consumedFat += sharedFat;
+            consumedProtein += sharedProtein;
+
+            consumedCalories = Math.round(consumedCalories * 10) / 10;
+            consumedBudget = parseFloat(consumedBudget.toFixed(2));
+            consumedSodium = Math.round(consumedSodium * 10) / 10;
+            consumedSugar = Math.round(consumedSugar * 10) / 10;
+            consumedFat = Math.round(consumedFat * 10) / 10;
+            consumedProtein = Math.round(consumedProtein * 10) / 10;
+
+            consumptionHistory.push({
+                name: item.name_en,
+                restaurant: document.getElementById('restaurant-title').innerText.replace(' Menu', ''),
+                price: sharedPrice,
+                calories: sharedCalories,
+                sodium: sharedSodium,
+                sugar: sharedSugar,
+                fat: sharedFat,
+                protein: sharedProtein,
+                carbs: sharedCarbs,
+                sharedWith: shareCount
+            });
+
+            saveDataToLocalStorage();
+            updateTracker();
+            renderHistory();
+            document.getElementById('item-details-modal').classList.add('hidden');
+
+            let message = `Logged your share of ${item.name_en}.`;
+            if (shareCount > 1) {
+                message += ` (Split ${shareCount} ways: SAR ${sharedPrice.toFixed(2)})`;
+            } else {
+                 message += ` (SAR ${sharedPrice.toFixed(2)})`;
+            }
+            showSuccessNotification(message);
+        }
+
+        function updateBarProgress(barId, consumed, allowed, defaultColor) {
+            const bar = document.getElementById(barId);
+            if (!bar) return;
+
+            const pct = Math.min(100, (consumed / allowed) * 100);
+            bar.style.width = pct + '%';
+
+            if (consumed === 0) {
+                bar.style.backgroundColor = 'transparent';
+            } else if (consumed >= allowed) {
+                bar.style.backgroundColor = 'var(--danger-red)';
+            } else {
+                bar.style.backgroundColor = defaultColor;
+            }
+        }
+
+        function updateTrackerLimits() {
+            document.getElementById('dash-price-limit').innerText = allowedBudget.toFixed(2);
+            document.getElementById('dash-calories-limit').innerText = allowedCalories;
+            document.getElementById('dash-sodium-limit').innerText = allowedSodium;
+            document.getElementById('dash-sugar-limit').innerText = allowedSugar;
+            document.getElementById('dash-fat-limit').innerText = allowedFat;
+            document.getElementById('dash-protein-limit').innerText = allowedProtein;
+
+            updateTracker();
+        }
+
+        function updateFullDashboard() {
+            document.getElementById('dash-price-consumed').innerText = consumedBudget.toFixed(2);
+            document.getElementById('dash-calories-consumed').innerText = Math.round(consumedCalories);
+            document.getElementById('dash-sodium-consumed').innerText = Math.round(consumedSodium);
+            document.getElementById('dash-sugar-consumed').innerText = Math.round(consumedSugar);
+            document.getElementById('dash-fat-consumed').innerText = Math.round(consumedFat);
+            document.getElementById('dash-protein-consumed').innerText = Math.round(consumedProtein);
+
+            updateBarProgress('bar-price', consumedBudget, allowedBudget, 'var(--brand-gold)');
+            updateBarProgress('bar-calories', consumedCalories, allowedCalories, 'var(--brand-green)');
+            updateBarProgress('bar-sodium', consumedSodium, allowedSodium, 'var(--nutrient-orange)');
+            updateBarProgress('bar-sugar', consumedSugar, allowedSugar, 'var(--nutrient-orange)');
+            updateBarProgress('bar-fat', consumedFat, allowedFat, 'var(--nutrient-orange)');
+            updateBarProgress('bar-protein', consumedProtein, allowedProtein, 'var(--nutrient-purple)');
+
+            renderCustomGoals();
+        }
+
+        function updateTracker() {
+            updateFullDashboard();
+            renderPinnedTrackers();
+        }
+
+        function renderHistoryChart() {
+            const metricKey = document.getElementById('history-metric').value;
+            const rangeDays = document.getElementById('history-range').value;
+            const chartDiv = document.getElementById('chart-placeholder');
+
+            let metricName = "Consumption Count";
+            let unit = "";
+            if (metricKey !== 'count') {
+                const detail = metricDetails[metricKey];
+                metricName = detail.name;
+                unit = detail.unit;
+            }
+
+            let rangeLabel = "";
+            switch (rangeDays) {
+                case '7': rangeLabel = "Last 7 Days (1 Week)"; break;
+                case '30': rangeLabel = "Last 30 Days (1 Month)"; break;
+                case '90': rangeLabel = "Last 90 Days (3 Months)"; break;
+                case '180': rangeLabel = "Last 180 Days (6 Months)"; break;
+                case '365': rangeLabel = "Last 365 Days (1 Year)"; break;
+                default: rangeLabel = "Selected Period";
+            }
+
+            chartDiv.innerHTML = `
+                <div style="width: 90%;">
+                    <h4 style="font-size: 1.1em; color: var(--text-dark); margin-bottom: 5px;">Trend: ${metricName} over ${rangeLabel}</h4>
+                    <p style="font-size: 0.9em; color: var(--text-secondary); margin-bottom: 20px;">
+                       (Placeholder for a Line Graph)
+                    </p>
+                    <div style="background-color: #f0f0f0; height: 150px; border-radius: 8px; border: 1px solid #ddd; padding: 10px;">
+                        <p style="margin:0; font-size: 0.9em; line-height: 1.4;">
+                            A **Line Chart** showing daily totals of **${metricName} (${unit})** for the last ${rangeDays} days would be rendered here, allowing the user to visualize consumption trends.
+                            <br><br>
+                            If **Eating Frequency** is chosen, the chart would show the *number of logged meals/items* per day.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showPage(pageId) {
+            document.getElementById('page-menu').classList.add('hidden');
+            document.getElementById('page-restaurant').classList.add('hidden');
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-profile').classList.add('hidden');
+            document.getElementById('page-history').classList.add('hidden');
+            document.getElementById('item-details-modal').classList.add('hidden');
+
+            document.getElementById('tab-menu').classList.remove('active');
+            document.getElementById('tab-dashboard').classList.remove('active');
+            document.getElementById('tab-profile').classList.remove('active');
+            document.getElementById('tab-history').classList.remove('active');
+
+            if (pageId === 'menu') {
+                document.getElementById('page-menu').classList.remove('hidden');
+                document.getElementById('tab-menu').classList.add('active');
+                renderPinnedTrackers();
+            } else if (pageId === 'dashboard') {
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                document.getElementById('tab-dashboard').classList.add('active');
+                updatePinDisplay();
+                updateFullDashboard();
+                renderHistory();
+                renderCustomGoals();
+            } else if (pageId === 'profile') {
+                document.getElementById('page-profile').classList.remove('hidden');
+                document.getElementById('tab-profile').classList.add('active');
+                updateProfilePage();
+            } else if (pageId === 'history') {
+                document.getElementById('page-history').classList.remove('hidden');
+                document.getElementById('tab-history').classList.add('active');
+                renderHistoryChart();
+            }
+        }
+
+
+        function filterRestaurants() {
+            const query = document.getElementById('restaurant-search').value.toLowerCase();
+            const restaurantBoxes = document.querySelectorAll('.restaurant-box');
+
+            restaurantBoxes.forEach(box => {
+                const name = box.querySelector('h3').innerText.toLowerCase();
+                box.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function openRestaurant(restaurantId) {
+            currentRestaurantId = restaurantId;
+            const restaurantNames = {
+                albaik: 'Albaik Menu',
+                mcdonalds: 'McDonald\'s Menu',
+                kfc: 'KFC Menu',
+                burgerking: 'Burger King Menu',
+                pizzahut: 'Pizza Hut Menu',
+                dominos: 'Domino\'s Pizza Menu',
+                subway: 'Subway Menu',
+                texaschicken: 'Texas Chicken Menu',
+                starbucks: 'Starbucks Menu',
+                dunkin: 'Dunkin\' Menu',
+                costacoffee: 'Costa Coffee Menu',
+                timhortons: 'Tim Hortons Menu',
+                cinnabon: 'Cinnabon Menu',
+                krispykreme: 'Krispy Kreme Menu',
+                halfmillion: '1/2 Million Menu',
+                herfy: 'Herfy Menu',
+                kudu: 'Kudu Menu',
+                shawarmer: 'Shawarmer Menu',
+                mamanoura: 'Mama Noura Menu',
+                alromansiah: 'Al Romansiah Menu',
+                zaatarzeit: 'Zaatar w Zeit Menu',
+                shawarmahouse: 'Shawarma House Menu',
+                paul: 'Paul Menu',
+                burgerizzr: 'Burgerizzr Menu',
+                baskinrobbins: 'Baskin Robbins Menu',
+                altazaj: 'Al Tazaj Menu',
+                houseofshawarma: 'House of Shawarma Menu',
+                blabn: 'BLABN Menu',
+                wahmi: 'Wahmi Menu',
+                falalfimar: 'Falal Fimar Menu'
+            };
+
+            document.getElementById('restaurant-title').innerText = restaurantNames[restaurantId];
+
+            renderMenu(restaurantId);
+
+            document.getElementById('page-menu').classList.add('hidden');
+            document.getElementById('page-restaurant').classList.remove('hidden');
+
+            document.getElementById('menu-item-search').value = '';
+        }
+
+        function updatePerPersonValues() {
+            if (!selectedItemDetails) return;
+
+            const shareCountElement = document.getElementById('sharing-count');
+            let shareCount = parseInt(shareCountElement.value);
+
+            if (isNaN(shareCount) || shareCount < 1) {
+                shareCount = 1;
+                shareCountElement.value = 1;
+            }
+
+            const multiplier = 1 / shareCount;
+
+            const sharedPrice = selectedItemDetails.price_sar * multiplier;
+            const roundDec = (val) => parseFloat((val * multiplier).toFixed(1));
+            const roundInt = (val) => Math.round(val * multiplier);
+
+            document.getElementById('modal-item-calories').innerText = roundInt(selectedItemDetails.calories);
+            document.getElementById('modal-item-fat').innerText = roundDec(selectedItemDetails.fat);
+            document.getElementById('modal-item-sodium').innerText = roundInt(selectedItemDetails.sodium);
+            document.getElementById('modal-item-sugar').innerText = roundDec(selectedItemDetails.sugar);
+            document.getElementById('modal-item-carbs').innerText = roundDec(selectedItemDetails.carbs);
+            document.getElementById('modal-item-protein').innerText = roundDec(selectedItemDetails.protein);
+
+            const summaryElement = document.getElementById('per-person-summary');
+            if (shareCount > 1) {
+                summaryElement.innerHTML = `Your cost: <strong>SAR ${sharedPrice.toFixed(2)}</strong>. All above values are for your share only.`;
+                document.getElementById('modal-add-button').innerText = 'Add to Daily Log (My Share)';
+            } else {
+                 summaryElement.innerHTML = `All above values are for the full item.`;
+                 document.getElementById('modal-add-button').innerText = 'Add to Daily Log';
+            }
+        }
+
+        function openItemDetails(item, restaurantName) {
+            selectedItemDetails = {
+                ...item,
+                restaurantName: restaurantName
+            };
+
+            document.getElementById('modal-item-name').innerText = item.name_en;
+            document.getElementById('modal-item-price').innerText = item.price_sar.toFixed(2);
+            document.getElementById('sharing-count').value = 1;
+
+            updatePerPersonValues();
+
+            const addButton = document.getElementById('modal-add-button');
+            addButton.onclick = () => addItemToLog(selectedItemDetails);
+
+            document.getElementById('item-details-modal').classList.remove('hidden');
+        }
+
+        function backToRestaurants() {
+            document.getElementById('page-restaurant').classList.add('hidden');
+            document.getElementById('page-menu').classList.remove('hidden');
+
+            document.getElementById('restaurant-search').value = '';
+            filterRestaurants();
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'item-details-modal') {
+                document.getElementById('item-details-modal').classList.add('hidden');
+            }
+        }
+
+
+        function renderMenu(restaurantId, filterQuery = '') {
+            const menuContainer = document.getElementById('restaurant-menu');
+            menuContainer.innerHTML = '';
+            const query = filterQuery.toLowerCase();
+            const sections = menuData[restaurantId];
+            const currentRestaurantName = document.getElementById('restaurant-title').innerText.replace(' Menu', '');
+            let foundItems = false;
+
+            for (const sectionKey in sections) {
+                if (sections.hasOwnProperty(sectionKey)) {
+                    const sectionName = sectionTitles[restaurantId][sectionKey] || sectionKey;
+
+                    const sectionItemsContainer = document.createElement('div');
+                    sectionItemsContainer.classList.add('menu-section');
+
+                    let sectionHasVisibleItems = false;
+
+                    if (Array.isArray(sections[sectionKey])) {
+                        sections[sectionKey].forEach(item => {
+                            const itemName = item.name_en.toLowerCase();
+
+                            if (itemName.includes(query) || query === '') {
+                                foundItems = true;
+                                sectionHasVisibleItems = true;
+
+                                const itemDiv = document.createElement('div');
+                                itemDiv.className = 'menu-item';
+
+                                const itemString = JSON.stringify(item).replace(/"/g, '&quot;');
+
+                                const imgSource = '';
+
+
+                                const mainContentHTML = `
+                                    <div class="item-main-content" onclick="openItemDetails(${itemString}, '${currentRestaurantName}')">
+                                        <div style="width: 50px; height: 50px; background-color: var(--background-soft); border-radius: 6px; margin-right: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; color: var(--text-secondary);">🍽️</div>
+                                        <div class="item-text">
+                                            <strong>${item.name_en}</strong>
+                                            <small>SAR ${item.price_sar.toFixed(2)} - ${item.calories} Kcal</small>
+                                        </div>
+                                    </div>
+                                `;
+
+                                const addButtonHTML = `
+                                    <div class="add-btn" onclick="event.stopPropagation(); openItemDetails(${itemString}, '${currentRestaurantName}')">
+                                        +
+                                    </div>
+                                `;
+
+                                itemDiv.innerHTML = mainContentHTML + addButtonHTML;
+                                sectionItemsContainer.appendChild(itemDiv);
+                            }
+                        });
+                    }
+
+                    if (sectionHasVisibleItems) {
+                        const sectionTitle = document.createElement('h3');
+                        sectionTitle.className = 'section-title';
+                        sectionTitle.innerText = sectionName;
+                        menuContainer.appendChild(sectionTitle);
+                        menuContainer.appendChild(sectionItemsContainer);
+                    }
+                }
+            }
+
+            if (!foundItems && query !== '') {
+                 menuContainer.innerHTML = `<p style="text-align:center; color:#777; margin-top: 40px;">No items found matching "${filterQuery}".</p>`;
+            }
+        }
+
+        function filterMenuItems() {
+            const query = document.getElementById('menu-item-search').value;
+            renderMenu(currentRestaurantId, query);
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+
+            if (consumptionHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align:center; color:#777;">No items logged yet today. Log an item from the Restaurants page to see it here.</p>';
+                return;
+            }
+
+            const activePinnedMetrics = pinnedMetrics;
+
+            consumptionHistory.slice().reverse().forEach(item => {
+                const historyDiv = document.createElement('div');
+                historyDiv.className = 'history-item';
+
+                const shareNote = item.sharedWith > 1 ? `<small style="color: var(--brand-green); font-weight: 600;"> (Split x${item.sharedWith})</small>` : '';
+
+                let metricsHTML = '';
+
+                const headerHTML = `
+                    <div class="history-item-name">${item.name} <small style="font-weight: 500; color: var(--text-secondary);">(${item.restaurant})</small>${shareNote}</div>
+                `;
+
+                activePinnedMetrics.forEach(metricKey => {
+                    const detail = metricDetails[metricKey];
+                    let value = item[metricKey] || 0;
+
+                    if (value > 0) {
+                        const displayValue = metricKey === 'price' ? value.toFixed(2) : Math.round(value);
+
+                        metricsHTML += `
+                            <span>${detail.name.split(' ')[0]}: <span class="metric-val">${displayValue}${detail.unit}</span></span>
+                        `;
+                    }
+                });
+
+                if (!metricsHTML) {
+                    metricsHTML = `<span>Price: <span class="metric-val">SAR ${item.price.toFixed(2)}</span></span>`;
+                }
+
+                historyDiv.innerHTML = `
+                    ${headerHTML}
+                    <div class="history-item-metrics">${metricsHTML}</div>
+                `;
+
+                historyList.appendChild(historyDiv);
+            });
+        }
+
+
+        function updateProfilePage() {
+            document.getElementById('profile-age').value = userProfile.age;
+            document.getElementById('profile-weight').value = userProfile.weight;
+            document.getElementById('profile-height').value = userProfile.height;
+            document.getElementById('profile-gender').value = userProfile.gender;
+
+            document.getElementById('budget-amount').value = userProfile.budgetAmount.toFixed(2);
+            document.querySelector(`input[name="budget-frequency"][value="${userProfile.budgetFrequency}"]`).checked = true;
+
+            renderGoalOptions();
+        }
+
+        function saveProfileDetails() {
+            userProfile.age = document.getElementById('profile-age').value;
+            userProfile.weight = document.getElementById('profile-weight').value;
+            userProfile.height = document.getElementById('profile-height').value;
+            userProfile.gender = document.getElementById('profile-gender').value;
+            saveProfile();
+            showSuccessNotification('Profile details saved!');
+        }
+
+        function saveBudget() {
+            const amount = parseFloat(document.getElementById('budget-amount').value);
+            const frequency = document.querySelector('input[name="budget-frequency"]:checked').value;
+
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid budget amount.');
+                return;
+            }
+
+            userProfile.budgetAmount = amount;
+            userProfile.budgetFrequency = frequency;
+            allowedBudget = amount;
+            metricDetails['price'].limit = allowedBudget;
+            saveProfile();
+            updateTrackerLimits();
+            showSuccessNotification(`Budget set to SAR ${amount.toFixed(2)} (${frequency})!`);
+        }
+
+        function renderGoalOptions() {
+            const select = document.getElementById('custom-goals-select');
+            select.innerHTML = '';
+
+            goalOptions.forEach(goal => {
+                const option = document.createElement('option');
+                option.value = goal;
+                option.innerText = goal;
+                if (userProfile.customGoals.includes(goal)) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function limitGoalSelection() {
+            const select = document.getElementById('custom-goals-select');
+            const selectedOptions = Array.from(select.options).filter(option => option.selected);
+
+            if (selectedOptions.length > MAX_PINNED_METRICS) {
+                alert(`You can only select a maximum of ${MAX_PINNED_METRICS} goals.`);
+                selectedOptions[selectedOptions.length - 1].selected = false;
+            }
+        }
+
+        function saveCustomGoals() {
+            const select = document.getElementById('custom-goals-select');
+            let selectedGoals = Array.from(select.options).filter(option => option.selected).map(option => option.value);
+
+            if (selectedGoals.length > MAX_PINNED_METRICS) {
+                 selectedGoals = selectedGoals.slice(0, MAX_PINNED_METRICS);
+            }
+
+            userProfile.customGoals = selectedGoals;
+            saveProfile();
+            renderCustomGoals();
+            showSuccessNotification('Custom goals saved!');
+        }
+
+        function renderCustomGoals() {
+            const list = document.getElementById('custom-goals-list');
+            if (!list) return;
+
+            list.innerHTML = '';
+
+            if (userProfile.customGoals.length === 0) {
+                list.innerHTML = '<p style="color:#777;">No active goals. Set up to 3 goals in the Profile & Goals tab.</p>';
+                return;
+            }
+
+            userProfile.customGoals.slice(0, MAX_PINNED_METRICS).forEach(goal => {
+                let isWarning = false;
+                if (consumedSodium / allowedSodium > 0.8 || consumedSugar / allowedSugar > 0.8 || consumedFat / allowedFat > 0.8) {
+                     isWarning = true;
+                }
+
+                const goalDiv = document.createElement('div');
+                goalDiv.className = `goal-notification-box ${isWarning ? 'warning' : ''}`;
+                goalDiv.innerText = goal;
+                list.appendChild(goalDiv);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadPinnedMetrics();
+            loadDataFromLocalStorage();
+            updateTrackerLimits();
+            showPage('menu');
+        });
+
+    </script>
+</body>
+</html>

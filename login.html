@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Qoot - App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Poppins:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-gold: #FFB700;
+            --brand-green: #4CAF50;
+            --background-page: #F4F7FC;
+            --card-white: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-light: #FFFFFF;
+            --border-color: #E5E7EB;
+            --danger-red: #EF4444;
+            --success-green: #10B981;
+            --shadow-light: rgba(100, 100, 111, 0.05);
+            --shadow-strong: rgba(0, 0, 0, 0.1);
+            --glow-border: 0 0 0 4px rgba(255, 183, 0, 0.5);
+            --fixed-bar-height: 50px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-page);
+            margin: 0;
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        header, footer {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            background-color: var(--brand-gold);
+            text-align: center;
+            font-weight: 600;
+            z-index: 100;
+            height: var(--fixed-bar-height);
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        header {
+            top: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 0 20px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            line-height: normal;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-title {
+            font-family: 'Lobster', cursive;
+            color: var(--text-light);
+            font-size: 1.8em;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            margin: 0;
+            direction: ltr;
+        }
+
+        .arabic-font {
+            font-family: 'Aref Ruqaa', serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            padding-left: 5px;
+            position: relative;
+            top: 2px;
+            display: inline-block;
+        }
+
+        /* --- Language Toggle Button Styles --- */
+        .language-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: background-color 0.2s, transform 0.2s;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .language-toggle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .language-flag {
+            font-size: 1.8em;
+            line-height: 1;
+        }
+
+        /* RTL Adjustments */
+        body[lang="ar"] .main-content,
+        body[lang="ar"] .login-container {
+            direction: rtl;
+        }
+
+        body[lang="ar"] .input-group label {
+            text-align: right;
+        }
+
+        body[lang="ar"] .input-group input {
+            text-align: right;
+            padding-left: 40px;
+            padding-right: 14px;
+        }
+
+        body[lang="ar"] .password-toggle {
+            left: 15px;
+            right: auto;
+        }
+
+        body[lang="ar"] .links-container {
+            flex-direction: row-reverse;
+        }
+
+        body[lang="ar"] .arabic-in-h2 {
+            margin-right: 5px;
+            margin-left: 0;
+        }
+        /* ------------------------------------- */
+
+        footer {
+            bottom: 0;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+            font-size: 0.9em;
+            color: var(--text-primary);
+            line-height: var(--fixed-bar-height);
+        }
+
+        .main-content {
+            display: flex;
+            justify-content: center;
+            margin-top: calc(var(--fixed-bar-height) + 20px);
+            padding-bottom: calc(var(--fixed-bar-height) + 20px);
+        }
+
+        .login-container {
+            background: var(--card-white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--shadow-strong), var(--glow-border);
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-container:hover {
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15), 0 0 0 5px rgba(255, 183, 0, 0.6);
+        }
+
+
+        .login-header {
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: var(--text-primary);
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .login-header .english-in-h2 {
+            font-weight: 300;
+            font-size: 1em;
+        }
+
+        .login-header .arabic-in-h2 {
+            font-family: 'Aref Ruqaa', serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-size: 1em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            padding-right: 40px;
+        }
+
+        /* Hide the eye icon on non-password fields */
+        #email, #reg-username, #reset-email {
+            padding-right: 14px;
+        }
+
+        .input-group input:focus {
+            border-color: var(--brand-gold);
+            box-shadow: 0 0 0 3px rgba(255, 183, 0, 0.1);
+            outline: none;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: calc(50% + 8px);
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            user-select: none;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+
+        .password-toggle.hidden {
+            display: none;
+        }
+
+        .password-toggle:hover {
+            color: var(--brand-gold);
+        }
+
+        .links-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .links-container.full-width {
+            justify-content: center;
+        }
+
+        .links-container a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .links-container a:hover {
+            color: var(--brand-gold);
+            text-decoration: underline;
+        }
+
+
+        .form-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--brand-gold);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 183, 0, 0.2);
+        }
+
+        .form-btn:hover {
+            background-color: #F7A900;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(255, 183, 0, 0.3);
+        }
+
+        #message-box {
+            margin-top: 25px;
+            font-weight: 500;
+            visibility: hidden;
+            padding: 12px;
+            border-radius: 8px;
+            min-height: 48px;
+            line-height: 1.4;
+        }
+
+        .error-msg {
+            color: var(--danger-red);
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+        }
+
+        .success-msg {
+            color: var(--success-green);
+            background: #D1FAE5;
+            border: 1px solid #6EE7B7;
+        }
+    </style>
+</head>
+<body lang="en">
+
+    <header>
+        <div class="header-left">
+            <div class="header-title">Daily <span class="arabic-font">قوت</span></div>
+        </div>
+        <button id="language-toggle" class="language-toggle-btn" onclick="toggleLanguage()">
+            <span id="language-name">العربية</span>
+            <span id="language-flag" class="language-flag">🇸🇦</span>
+        </button>
+    </header>
+
+    <div class="main-content">
+        <div class="login-container">
+            <div class="login-header">
+                <h2><span class="english-in-h2">Daily</span> <span class="arabic-in-h2">قوت</span></h2>
+                <p id="tagline">Sign in to track your progress.</p>
+            </div>
+
+            <form id="login-form" onsubmit="return validateLogin(event)">
+                <div class="input-group">
+                    <label for="username" id="label-login-username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password" id="label-login-password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <span class="password-toggle" id="password-toggle-login" onclick="togglePasswordVisibility('password', 'password-toggle-login')">
+                        👁️
+                    </span>
+                </div>
+
+                <div class="links-container">
+                    <a href="#" id="forgot-password" onclick="showResetForm(event)">Forgot Password?</a>
+                    <a href="#" id="new-register" onclick="showRegisterForm(event)">Are you new? **Register**</a>
+                </div>
+
+                <button type="submit" class="form-btn" id="login-button">Log In</button>
+            </form>
+
+            <form id="register-form" onsubmit="return registerUser(event)" style="display: none;">
+                <div class="input-group">
+                    <label for="email" id="label-reg-email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                    <span class="password-toggle hidden"></span>
+                </div>
+                <div class="input-group">
+                    <label for="reg-username" id="label-reg-username">Username</label>
+                    <input type="text" id="reg-username" name="reg-username" required>
+                    <span class="password-toggle hidden"></span>
+                </div>
+                <div class="input-group">
+                    <label for="reg-password" id="label-reg-password">Password</label>
+                    <input type="password" id="reg-password" name="reg-password" required>
+                    <span class="password-toggle" id="password-toggle-reg" onclick="togglePasswordVisibility('reg-password', 'password-toggle-reg')">
+                        👁️
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label for="reg-confirm-password" id="label-reg-confirm-password">Confirm Password</label>
+                    <input type="password" id="reg-confirm-password" name="reg-confirm-password" required>
+                    <span class="password-toggle" id="password-toggle-reg-confirm" onclick="togglePasswordVisibility('reg-confirm-password', 'password-toggle-reg-confirm')">
+                        👁️
+                    </span>
+                </div>
+
+                <div class="links-container">
+                    <a href="#" id="back-to-login" onclick="showLoginForm(event)">**Back to Login**</a>
+                </div>
+
+                <button type="submit" class="form-btn" id="register-button">Register</button>
+            </form>
+
+            <form id="reset-form" onsubmit="return resetPassword(event)" style="display: none;">
+                <div class="input-group">
+                    <label for="reset-email" id="label-reset-email">Enter your Email</label>
+                    <input type="email" id="reset-email" name="reset-email" required>
+                    <span class="password-toggle hidden"></span>
+                </div>
+
+                <div class="links-container full-width">
+                    <a href="#" id="back-to-login-from-reset" onclick="showLoginForm(event)">**Back to Login**</a>
+                </div>
+
+                <button type="submit" class="form-btn" id="reset-button">Reset Password</button>
+            </form>
+
+            <p id="message-box" class="error-msg"></p>
+        </div>
+    </div>
+
+    <footer>
+    </footer>
+
+    <script>
+        // --- CORE USER MANAGEMENT UTILITIES (CRITICAL FOR SEPARATION) ---
+        // These are defined globally (on the window object) so your 'main.html' page can access them.
+
+        const STORAGE_KEY = 'dailyQootUsers';
+        const TEMP_PASSWORD = 'a';
+
+        function getStoredUsers() {
+            try {
+                const users = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                return users || [];
+            } catch (e) {
+                console.error("Error reading users from storage:", e);
+                return [];
+            }
+        }
+
+        function saveAllUsers(users) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+        }
+
+        function saveNewUser(user) {
+            const users = getStoredUsers();
+            users.push(user);
+            saveAllUsers(users);
+        }
+
+        // Expose functions for use on 'main.html'
+        window.getCurrentUser = function() {
+            const currentUserString = localStorage.getItem('currentUser');
+            return currentUserString ? JSON.parse(currentUserString) : null;
+        };
+
+        window.logoutUser = function() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html'; // Assuming this page is index.html
+        };
+
+        /*
+         * This function MUST be called on your 'main.html' page whenever
+         * the user's progress data (user.progress) changes.
+         * It saves the specific user's updated progress back to the main array.
+         */
+        window.updateCurrentUserProgress = function(updatedUserData) {
+            if (!updatedUserData || !updatedUserData.username) return false;
+
+            let users = getStoredUsers();
+
+            // Find the index of the current user based on their unique username
+            const userIndex = users.findIndex(u => u.username === updatedUserData.username);
+
+            if (userIndex !== -1) {
+                // Update the user's entire object in the main storage array
+                users[userIndex] = updatedUserData;
+
+                // Save the entire array back
+                saveAllUsers(users);
+
+                // Update the temporary session object to reflect the saved changes
+                localStorage.setItem('currentUser', JSON.stringify(updatedUserData));
+                return true;
+            }
+            return false;
+        };
+
+
+        // --- LANGUAGE LOGIC ---
+        const translations = {
+            en: {
+                // Shared
+                tagline: "Sign in to track your progress.",
+                flag: "🇸🇦",
+                langName: "العربية",
+                langCode: "en",
+                title: "Daily Qoot - App",
+                backToLogin: "**Back to Login**",
+
+                // Login
+                loginUsername: "Username",
+                loginPassword: "Password",
+                forgotPassword: "Forgot Password?",
+                newRegister: "Are you new? **Register**",
+                logIn: "Log In",
+
+                // Register
+                regEmail: "Email",
+                regUsername: "Username",
+                regPassword: "Password",
+                regConfirmPassword: "Confirm Password",
+                register: "Register",
+
+                // Reset
+                resetHeader: "Password Reset",
+                resetEmail: "Enter your Email",
+                resetButton: "Reset Password",
+
+                // Messages
+                msgLoginFail: "Access Denied. Invalid username or password.",
+                msgRegSuccess: "Registration successful! You can now log in.",
+                msgRegErrorExists: "Username or Email already in use.",
+                msgRegErrorMatch: "Passwords do not match.",
+                msgRegErrorFields: "Please fill out all fields correctly.",
+                msgResetSuccess: "Password reset successful! Check your email (password is now 'a').",
+                msgResetFail: "Error: Email not found in our records.",
+            },
+            ar: {
+                // Shared
+                tagline: "سجل الدخول لتتبع تقدمك.",
+                flag: "🇺🇸",
+                langName: "English",
+                langCode: "ar",
+                title: "قوت اليومي - التطبيق",
+                backToLogin: "**العودة لتسجيل الدخول**",
+
+                // Login
+                loginUsername: "اسم المستخدم",
+                loginPassword: "كلمة المرور",
+                forgotPassword: "هل نسيت كلمة المرور؟",
+                newRegister: "هل أنت جديد؟ **سجل الآن**",
+                logIn: "تسجيل الدخول",
+
+                // Register
+                regEmail: "البريد الإلكتروني",
+                regUsername: "اسم المستخدم",
+                regPassword: "كلمة المرور",
+                regConfirmPassword: "تأكيد كلمة المرور",
+                register: "تسجيل",
+
+                // Reset
+                resetHeader: "إعادة تعيين كلمة المرور",
+                resetEmail: "أدخل بريدك الإلكتروني",
+                resetButton: "إعادة تعيين",
+
+                // Messages
+                msgLoginFail: "فشل الدخول. اسم مستخدم أو كلمة مرور غير صحيحة.",
+                msgRegSuccess: "تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول.",
+                msgRegErrorExists: "اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.",
+                msgRegErrorMatch: "كلمتا المرور غير متطابقتين.",
+                msgRegErrorFields: "يرجى ملء جميع الحقول بشكل صحيح.",
+                msgResetSuccess: "تمت إعادة تعيين كلمة المرور بنجاح! تحقق من بريدك الإلكتروني (كلمة المرور هي الآن 'a').",
+                msgResetFail: "خطأ: البريد الإلكتروني غير موجود في سجلاتنا.",
+            }
+        };
+
+        let currentLang = 'en';
+        const msgBox = document.getElementById('message-box');
+        const FORMS = {
+            login: document.getElementById('login-form'),
+            register: document.getElementById('register-form'),
+            reset: document.getElementById('reset-form')
+        };
+        const TAGLINE = document.getElementById('tagline');
+
+
+        // --- UI/LANGUAGE UTILITIES ---
+
+        function updateTagline(key) {
+             TAGLINE.textContent = translations[currentLang][key];
+        }
+
+        function showMessage(type, messageKey) {
+            const msg = translations[currentLang][messageKey];
+            msgBox.className = type === 'error' ? 'error-msg' : 'success-msg';
+            msgBox.textContent = msg;
+            msgBox.style.visibility = 'visible';
+        }
+
+        function hideMessage() {
+             msgBox.style.visibility = 'hidden';
+        }
+
+        function applyTranslations(lang) {
+            const data = translations[lang];
+
+            // Re-apply tagline based on visible form
+            if (FORMS.login.style.display !== 'none') updateTagline('tagline');
+            else if (FORMS.register.style.display !== 'none') updateTagline('register');
+            else if (FORMS.reset.style.display !== 'none') updateTagline('resetHeader');
+
+            // Login Labels
+            document.getElementById('label-login-username').textContent = data.loginUsername;
+            document.getElementById('label-login-password').textContent = data.loginPassword;
+            document.getElementById('forgot-password').textContent = data.forgotPassword;
+            document.getElementById('new-register').innerHTML = data.newRegister.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            document.getElementById('login-button').textContent = data.logIn;
+
+            // Register Labels
+            document.getElementById('label-reg-email').textContent = data.regEmail;
+            document.getElementById('label-reg-username').textContent = data.regUsername;
+            document.getElementById('label-reg-password').textContent = data.regPassword;
+            document.getElementById('label-reg-confirm-password').textContent = data.regConfirmPassword;
+            document.getElementById('register-button').textContent = data.register;
+            document.getElementById('back-to-login').innerHTML = data.backToLogin.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Reset Labels
+            document.getElementById('label-reset-email').textContent = data.resetEmail;
+            document.getElementById('reset-button').textContent = data.resetButton;
+            document.getElementById('back-to-login-from-reset').innerHTML = data.backToLogin.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Language Toggle
+            document.getElementById('language-flag').textContent = data.flag;
+            document.getElementById('language-name').textContent = data.langName;
+            document.body.lang = data.langCode;
+            document.title = data.title;
+
+            // Clear and hide message box
+            hideMessage();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            applyTranslations(currentLang);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+             // Ensure the initial test account ('a'/'a') exists if no users are found
+             if (getStoredUsers().length === 0) {
+                 saveNewUser({ username: "a", password: "a", email: "a@a.com", progress: {} });
+             }
+             applyTranslations(currentLang);
+        });
+
+
+        // --- FORM NAVIGATION ---
+        function hideAllForms() {
+            Object.values(FORMS).forEach(form => form.style.display = 'none');
+        }
+
+        function showRegisterForm(event) {
+            event.preventDefault();
+            hideAllForms();
+            FORMS.register.style.display = 'block';
+            updateTagline('register');
+            document.getElementById('register-form').reset();
+            hideMessage();
+        }
+
+        function showLoginForm(event) {
+            event.preventDefault();
+            hideAllForms();
+            FORMS.login.style.display = 'block';
+            updateTagline('tagline');
+            hideMessage();
+        }
+
+        function showResetForm(event) {
+            event.preventDefault();
+            hideAllForms();
+            FORMS.reset.style.display = 'block';
+            updateTagline('resetHeader');
+            document.getElementById('reset-email').value = '';
+            hideMessage();
+        }
+
+        // --- PASSWORD VISIBILITY (Common function) ---
+
+        function togglePasswordVisibility(inputId, toggleId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(toggleId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = '👁️‍🗨️';
+                toggleIcon.style.color = 'var(--brand-gold)';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = '👁️';
+                toggleIcon.style.color = 'var(--text-secondary)';
+            }
+        }
+
+        // --- FORM SUBMISSION LOGIC ---
+
+        function validateLogin(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+            const users = getStoredUsers();
+
+            const user = users.find(u => u.username === usernameInput && u.password === passwordInput);
+
+            if (user) {
+                // SUCCESSFUL LOGIN: Store the full, specific user object to identify the user session
+                // We use JSON.stringify to ensure we store a fresh copy of the user's data from the main array
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'main.html';
+            } else {
+                // Failed login
+                showMessage('error', 'msgLoginFail');
+                document.getElementById('password').value = '';
+                document.getElementById('password').type = 'password';
+                document.getElementById('password-toggle-login').textContent = '👁️';
+                document.getElementById('password-toggle-login').style.color = 'var(--text-secondary)';
+            }
+            return false;
+        }
+
+        function registerUser(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const email = document.getElementById('email').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            const users = getStoredUsers();
+
+            if (!email || !username || !password || !confirmPassword) {
+                showMessage('error', 'msgRegErrorFields');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('error', 'msgRegErrorMatch');
+                return false;
+            }
+
+            const exists = users.some(u =>
+                u.username.toLowerCase() === username.toLowerCase() ||
+                u.email.toLowerCase() === email.toLowerCase()
+            );
+
+            if (exists) {
+                showMessage('error', 'msgRegErrorExists');
+                return false;
+            }
+
+            const newUser = {
+                username: username,
+                password: password,
+                email: email,
+                progress: {} // This unique object ensures separation
+            };
+
+            saveNewUser(newUser);
+
+            document.getElementById('register-form').reset();
+
+            showMessage('success', 'msgRegSuccess');
+
+            setTimeout(() => {
+                showLoginForm(event);
+            }, 2000);
+
+            return false;
+        }
+
+        function resetPassword(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const resetEmail = document.getElementById('reset-email').value.trim().toLowerCase();
+            let users = getStoredUsers();
+
+            const userIndex = users.findIndex(u => u.email.toLowerCase() === resetEmail);
+
+            if (userIndex !== -1) {
+                // Email found: Update password to the temporary password
+                users[userIndex].password = TEMP_PASSWORD;
+                saveAllUsers(users);
+
+                showMessage('success', 'msgResetSuccess');
+                document.getElementById('reset-email').value = '';
+
+                // Automatically redirect to login after success
+                setTimeout(() => {
+                    showLoginForm(event);
+                }, 4000);
+
+            } else {
+                // Email not found
+                showMessage('error', 'msgResetFail');
+            }
+
+            return false;
+        }
+    </script>
+</body>
+</html>
